@@ -1,6 +1,6 @@
 # Leaf Ant Flash
 
-**Typed decisions for software workflows.** Give Leaf Ant text or structured JSON, define the outcome you need, and get a distribution over the allowed answers. A caller can use that result to suggest a queue, score a risk, or send a decision for review.
+**A System 1 decision model for agents and software workflows.** Give Leaf Ant text or structured JSON and a question with defined outcomes. It scores the allowed answers directly and returns probabilities you can use to route a request, assess a risk, or decide when to ask for review.
 
 Built by PlutoAI. The current release is an engineering preview. The four-schema CPU specialist has been qualified for a human-reviewed pilot. General 32K decision quality and hosted production performance remain under evaluation. [Benchmarks and release status](docs/BENCHMARKS.md) · [PlutoAI](https://plutoai.one)
 
