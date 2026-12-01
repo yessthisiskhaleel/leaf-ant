@@ -1,5 +1,5 @@
 ﻿run:
-  name: leafant-flash-free-gpu-v1
+  name: leafant-flash-training-v1
   seed: 42
 model:
   model_name: leaf-ant-flash

@@ -9,6 +9,10 @@ Leaf Ant has two measured configurations with different scopes. The experimental
 
 The native reader led Vega on 11 of 13 S1Bench subsets. The CPU specialist led the Laya typed specialist on invoice-processing agreement. It trailed on agent traces, customer service, and security incidents. The workflow labels measure agreement with archived reference answers. [Laya project](https://github.com/NandhaKishorM/laya) · [Jev model documentation](https://docs.typesafe.ai/models)
 
+## Multilingual text
+
+The frozen native 4B reader answered 286 of 350 English (en-US) and 273 of 350 German (de-DE) MASSIVE intent cases correctly on S1Bench. Each example asks for an intent label. These results cover two locales and one task. [MASSIVE dataset](https://huggingface.co/datasets/AmazonScience/massive)
+
 ## Serving evidence
 
 At a 0.75 server confidence floor, the standalone workflow pilot accepted 342 of 2,000 single-question archived decisions and made six errors. That operating point supports a human-reviewed pilot. Production qualification depends on error rates and automation coverage on the intended customer traffic.

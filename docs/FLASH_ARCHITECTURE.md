@@ -79,9 +79,9 @@ python -m pip install -e ".[hf,serve]"
 python -m leafant.serve --checkpoint results/cloud-run/checkpoint --device cpu
 ```
 
-Use CUDA instead of CPU when the host has a supported GPU. The free training
-configuration targets one 16 GB T4/P100 or newer GPU, with FP16/BF16 and gradient
-checkpointing. Actual GPU memory and training speed require the cloud smoke run.
+Select CUDA for inference on a supported GPU. The training configuration
+targets a single 16 GB GPU and uses mixed precision and gradient checkpointing.
+Memory use and training throughput depend on the device and input lengths.
 CPU inference is supported, but Flash CPU latency has not been measured with a
 trained checkpoint. Initial downloads are needed; new saved HF checkpoint folders
 include encoder configuration and tokenizer files for offline loading.

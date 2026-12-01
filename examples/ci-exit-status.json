@@ -1,0 +1,21 @@
+{
+  "target": {
+    "repo": "example/project",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "run_id": "17",
+    "job_id": "42",
+    "attempt": "1"
+  },
+  "packets": [
+    {
+      "repo": "example/project",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "run_id": "17",
+      "job_id": "42",
+      "attempt": "1",
+      "evidence": "Process completed with exit code 1.",
+      "evidence_url": "https://ci.example.test/runs/17/jobs/42",
+      "evidence_sha256": "527143cc87679147f28a858bb7dc32dbecfb35a8f562730840c8466011016918"
+    }
+  ]
+}
