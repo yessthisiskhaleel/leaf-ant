@@ -1,0 +1,44 @@
+{
+  "scope": "live public schema and pure scoring parity; no model optimization or training",
+  "dataset": "LocalLLaMA/typed-decisions",
+  "dataset_revision": "08d282f67b4c2b52cb7868726c1020cd714a6b21",
+  "scorer_url": "https://huggingface.co/datasets/LocalLLaMA/typed-decisions/blob/08d282f67b4c2b52cb7868726c1020cd714a6b21/bench/score_with_jobs.py",
+  "scorer_sha256": "f20537e1ae77340f8d1e9c4f21a490d5efe56cfff0275b2d55aef36f61ca8c80",
+  "source_rows_checked": 49,
+  "decisions_checked": 245,
+  "max_absolute_drift": {
+    "kl": 6.661338147750939e-16,
+    "brier": 2.220446049250313e-16,
+    "confidence": 1.1102230246251565e-16
+  },
+  "mode_agreement": true,
+  "live_sources": {
+    "typed_decisions_gated": false,
+    "massive_scenario_gated": false,
+    "massive_scenario_en_train_rows": 11514,
+    "massive_scenario_language_train_test_files_verified": 51
+  },
+  "aggregate": {
+    "n": 245,
+    "complete": true,
+    "missing_distributions": 0,
+    "accuracy": 0.2897959183673469,
+    "accuracy_definition": "distribution mode agreement with gold distribution mode",
+    "kl_floor": 1e-09,
+    "ece_bins": 10,
+    "kl_from_gold": 0.6388603536916035,
+    "brier": 0.2799610452682287,
+    "tv": 0.40966002563313175,
+    "expected_agreement": 0.300013072440263,
+    "ece": 0.1928329058407051
+  },
+  "missing_answer_policy": "Failed or absent answers stay in accuracy denominator and prevent a complete distribution-quality report.",
+  "prediction_source": "Seeded random distributions used only for scorer parity; these are not Leaf Ant predictions.",
+  "observed_target_semantics": {
+    "score_mean_modal_disagreements": 29,
+    "boolean_probability_ties": 3,
+    "served_score_target": "rounded continuous gold score",
+    "classification_mode_target": "gold distribution mode",
+    "error_target": "explicit supplied labels and rounded gold score; soft targets retained independently"
+  }
+}

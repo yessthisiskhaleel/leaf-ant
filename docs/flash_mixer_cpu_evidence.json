@@ -1,0 +1,69 @@
+{
+  "scope": "CPU head-only structural profiling on random weights; no optimizer or training; not an accuracy comparison",
+  "d_model": 384,
+  "n_heads": 6,
+  "summaries": 16,
+  "batch_size": 1,
+  "cpu_threads": 2,
+  "torch": "2.9.1+cpu",
+  "workloads": {
+    "32": {
+      "full_attention": {
+        "p50_ms": 0.7866000523790717,
+        "p95_ms": 0.9971000254154205
+      },
+      "adaptive": {
+        "p50_ms": 0.902600004337728,
+        "p95_ms": 1.1124999728053808
+      },
+      "speedup_vs_full": 0.8714824380664945
+    },
+    "77": {
+      "full_attention": {
+        "p50_ms": 1.5880499850027263,
+        "p95_ms": 1.873499946668744
+      },
+      "adaptive": {
+        "p50_ms": 2.451099979225546,
+        "p95_ms": 2.831700025126338
+      },
+      "speedup_vs_full": 0.6478927822048651
+    },
+    "150": {
+      "full_attention": {
+        "p50_ms": 2.9898000648245215,
+        "p95_ms": 16.642400063574314
+      },
+      "adaptive": {
+        "p50_ms": 20.584050042089075,
+        "p95_ms": 21.743000019341707
+      },
+      "speedup_vs_full": 0.14524838691662484
+    },
+    "256": {
+      "full_attention": {
+        "p50_ms": 29.110749950632453,
+        "p95_ms": 30.634499969892204
+      },
+      "adaptive": {
+        "p50_ms": 30.477549938950688,
+        "p95_ms": 32.34579996205866
+      },
+      "speedup_vs_full": 0.9551538758510425
+    },
+    "512": {
+      "full_attention": {
+        "p50_ms": 69.96170000638813,
+        "p95_ms": 72.78270006645471
+      },
+      "adaptive": {
+        "p50_ms": 54.89339999621734,
+        "p95_ms": 56.97399994824082
+      },
+      "speedup_vs_full": 1.27450112420089
+    }
+  },
+  "tested_exact_threshold": 32,
+  "selected_default_exact_threshold": 256,
+  "selection_note": "Full attention retained for medium sets because latent attention regressed CPU latency; summaries selected above 256 based on the 512-option result. GPU and accuracy still need cloud evaluation."
+}

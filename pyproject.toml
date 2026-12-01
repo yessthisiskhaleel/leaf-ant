@@ -1,0 +1,28 @@
+[project]
+name = "leafant"
+version = "0.2.0a1"
+description = "Leaf Ant Flash by PlutoAI - lightweight typed decisions with adaptive option-set attention"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "torch>=2.6"]
+
+[project.urls]
+Publisher = "https://plutoai.one"
+PublisherAlternative = "https://plutosi.one"
+
+[project.scripts]
+leafant = "leafant.cli:main"
+leafant-serve = "leafant.serve:main"
+
+[project.optional-dependencies]
+hf = ["transformers>=4.48,<5", "safetensors", "sentencepiece"]
+vision = ["transformers>=4.57,<5", "safetensors", "Pillow>=10", "torchvision"]
+cloud = ["transformers>=4.48,<5", "safetensors", "sentencepiece", "datasets>=4,<5", "pyyaml", "pytest"]
+serve = ["fastapi>=0.110", "uvicorn>=0.27"]
+evals = ["scikit-learn"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["leafant*"]

@@ -1,0 +1,51 @@
+﻿run:
+  name: leafant-flash-free-gpu-v1
+  seed: 42
+model:
+  model_name: leaf-ant-flash
+  architecture_version: flash/1
+  publisher: PlutoAI
+  publisher_url: https://plutoai.one
+  publisher_urls: [https://plutoai.one, https://plutosi.one]
+  backbone: intfloat/multilingual-e5-small
+  d_model: 384
+  n_heads: 6
+  set_layers: 1
+  set_mixer: adaptive_latent
+  set_inducing_points: 16
+  set_exact_threshold: 256
+  set_latent_train_probability: 0.25
+  question_conditioned_abstention: true
+  separate_question_encoding: true
+  max_question_len: 128
+  encoder_cache_bytes: 67108864
+training:
+  epochs: 3
+  batch_size: 2
+  grad_accum: 16
+  lr: 0.0003
+  hf_lr: 0.00002
+  amp: auto
+  gradient_checkpointing: true
+  max_batch_options: 192
+  checkpoint_every_steps: 25
+  validation_every_steps: 200
+  max_seconds: 14400
+  warmup_steps: 50
+  val_fraction: 0.08
+  calib_frac: 0.08
+  calib_max: 1200
+  val_max_per_task: 100
+  sampling: proportional
+  task_weights: {}
+  rps_w: 0.1
+  brier_w: 0.25
+  abstain_w: 0.5
+data:
+  datasets: [ag_news, banking77, clinc150, emotion, sst5, boolq, typed_decisions, xnli, massive, massive_scenario]
+  languages: all
+  per_task_train: 2000
+  per_language_train: 300
+  max_state_len: 256
+  max_opt_len: 48
+  synthetic_rows: 1000
