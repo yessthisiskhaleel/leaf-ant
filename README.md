@@ -1,130 +1,64 @@
 # Leaf Ant Flash
 
-**A System 1 decision model for agents and software workflows.** Give Leaf Ant text or structured JSON and a question with defined outcomes. It scores the allowed answers directly and returns probabilities you can use to route a request, assess a risk, or decide when to ask for review.
+**A System 1 decision model for coding agents and software workflows.** Send a log, message, or structured record and ask a Choice, Boolean, or Score question. Leaf Ant returns probabilities and a decision your code can use for routing, triage, or review.
 
-Built by [PlutoAI](https://plutoai.one). [Try it](#a-failed-build-needs-an-owner) · [Capabilities](#what-leaf-ant-can-do) · [API quickstart](#run-a-model-decision) · [Benchmarks](docs/BENCHMARKS.md)
+Built by **PlutoAI**. [Project website](https://plutoai.one) · [CPU pilot](#self-host-the-workflow-pilot) · [Typed API](#run-a-model-decision) · [Benchmarks](docs/BENCHMARKS.md)
 
-## A failed build needs an owner
+## What a decision looks like
 
-A coding agent passes Leaf Ant the failure evidence for a specific repository, commit, and run. The shadow client checks that the evidence belongs to that execution. It can suggest the component maintainer, the build infrastructure team, or human review. The suggestion carries the source reference so the agent or reviewer can trace it to the failed job.
+An agent inspecting a failed build can ask who should investigate, whether a required check failed, and how urgent the failure is. The workflow retains control over the next action.
 
-Try a fixture that contains only an exit code. The client has too little information to choose an owner, so it returns `human_review` with reason `exit_status_only`. This example runs without loading a model.
+| Question type | Example | Response |
+| --- | --- | --- |
+| Choice | Who should investigate this failure? | A named option and a probability for every option |
+| Boolean (`noul`) | Did a required check fail? | The probability of yes and a Boolean decision |
+| Score | How urgent is this case? | A distribution over ordered levels and a rounded expected score |
 
-```bash
+Supply the same state once for several questions. A caller can set a confidence floor and send declined answers to review. [CI routing with source references](docs/CI_ROUTING.md)
+
+Try a CI fixture from the repository root. With only an exit code as evidence, it returns `human_review` and the reason `exit_status_only`. The fixture runs without loading a model.
+
+```sh
 python scripts/shadow_ci_route.py examples/ci-exit-status.json
 ```
 
-[CI routing guide](docs/CI_ROUTING.md)
+## Choose a reader
 
-## What Leaf Ant can do
-
-### Return typed decisions
-
-| Question | Example | Answer |
+| Reader | Use it for | Status |
 | --- | --- | --- |
-| **Choice** | Who should investigate this failed check? | A named option and a probability for every option |
-| **Boolean** (`noul`) | Did any required check fail? | The probability of yes and a Boolean decision |
-| **Score** | How urgently should someone investigate? | A distribution across ordered levels, its most probable level, and the rounded expected score |
+| **CPU workflow specialist** | Registered questions for agent traces, customer service, invoices, and security incidents | Self-hostable, human-reviewed pilot |
+| **Native 4B reader** | General text and JSON questions, including long logs and documents | Experimental. Up to 32,000 tokens for state plus one question and 64,000 per request |
+| **Optional visual reader** | Typed questions about a referenced PNG or JPEG | Experimental and requires separate model files |
 
-A request can carry several questions over the same text or JSON state. The caller defines what each outcome means and decides what to do with the answer. [Request schema](leafant/question_schema.py)
+The 4B reader answered 286 of 350 English and 273 of 350 German MASSIVE intent questions correctly. Those measurements cover two locales on one task. [Multilingual evidence](docs/BENCHMARKS.md#multilingual-text)
 
-### Read multilingual text
+The optional image reader answers typed questions about a referenced image. A separate detector returns the location of a described object. A CPU checklist can score whether a summary contains each fact supplied by the caller. [Image reader](leafant/image_decisions.py) · [Box detector](leafant/box_reader.py) · [Summary checklist](leafant/fact_checklist.py)
 
-Use the same typed questions for text in different languages. On the S1Bench MASSIVE intent subsets, the native 4B reader got **286/350 English** and **273/350 German** examples right. Those results cover intent classification in those two languages. [Evaluation scope](docs/BENCHMARKS.md#multilingual-text)
+## Self-host the workflow pilot
 
-### Read long logs and documents
-
-The native text reader accepts **32,000 tokens** for a state and any one question, and **64,000 tokens** across a request, counting shared state once. A request over budget returns `max_tokens_exceeded`. Optional prefix caching can reuse a previous state on the same worker. General accuracy on long logs and documents is still experimental. [Context limits and measurements](docs/BENCHMARKS.md#serving-evidence) · [Reader configuration](leafant/reader_limits.py)
-
-### Send uncertain cases for review
-
-Set `min_confidence` on the request or the server. A decision below the effective floor is declined. The HTTP endpoint returns 422 with the answer details so your application can send the case to review. The CI shadow client also sends cases to review when the evidence is missing, conflicting, or too thin to assign an owner. [Server](leafant/serve.py) · [CI routing guide](docs/CI_ROUTING.md)
-
-### Run a focused workflow on CPU
-
-The fitted workflow specialist supports four registered schemas covering agent traces, customer service, invoice processing, and security incidents. A caller supplies the corresponding state shape and registered questions. The separate fitted artifact can run on CPU, or it can be configured alongside a general reader for unfamiliar requests. [Workflow schemas](leafant/workflow_specialist.py) · [Pilot measurements](docs/BENCHMARKS.md#serving-evidence)
-
-### Ask questions about an image
-
-The optional visual reader can answer Choice, Boolean, and Score questions about one referenced PNG or JPEG. The separate Box detector locates a described object and returns normalized edges with a confidence score. These features require their own model files and have limited validation. [Visual reader](leafant/image_decisions.py) · [Box detector](leafant/box_reader.py)
-
-### Check a summary against supplied facts
-
-The optional CPU checklist takes a summary and the facts the caller wants it to contain. It returns a probability and a presence decision for each fact. Use it to check whether a handoff retained a known requirement or outcome. Each summary–fact pair can use up to 512 tokens. [Python and CLI implementation](leafant/fact_checklist.py)
+The separately distributed **CPU workflow service bundle** includes the fitted weights, supported schemas, dependency pins, and a sample request. Run it locally to shadow one decision per request while your current workflow handles the actual case. The source checkout includes the API implementation. [CPU service setup](docs/WORKFLOW_SERVICE.md)
 
 ## Run a model decision
 
-Install with Python 3.10 or newer. The example loads the pinned Qwen3 4B reader on a CUDA GPU and downloads the model on first use. Set `LEAFANT_API_KEY` in your environment before starting the server.
+Run the experimental 4B reader from the source checkout on a CUDA GPU. It fetches the pinned weights on first use. Set `LEAFANT_API_KEY` in the server and client environments.
 
-```bash
+```sh
 python -m pip install -e ".[hf,serve]"
 leafant-serve --pretrained-reader Qwen/Qwen3-4B-Instruct-2507 --device cuda
 ```
 
-In a second terminal, set the same `LEAFANT_API_KEY` and ask three questions about one deployment record.
+Send typed questions and their shared state to `POST /v1/systemone`. Responses contain an `answers` object keyed by question ID. [Python request example](docs/TYPED_API.md) · [Request schema](leafant/question_schema.py) · [Context and benchmark results](docs/BENCHMARKS.md#long-context)
 
-```python
-import json
-import os
-from urllib.request import Request, urlopen
+## Benchmarks
 
-body = {
-    "state": {
-        "deployment": "checkout-service release 184",
-        "checks": {"unit_tests": "passed", "payment_integration": "failed"},
-        "failure": "The checkout total differs from the payment authorization by one cent.",
-    },
-    "questions": {
-        "queue": {
-            "type": "choice",
-            "instructions": "Who should investigate the failed check?",
-            "criteria": {
-                "component_maintainer": "The check found a problem in application behavior",
-                "build_infrastructure": "The runner, job environment, or shared CI service failed",
-                "human_review": "There is too little evidence to choose an owner",
-            },
-        },
-        "failed_check": {
-            "type": "noul",
-            "instructions": "Did any listed check fail?",
-        },
-        "urgency": {
-            "type": "score",
-            "instructions": "How urgently should someone investigate?",
-            "criteria": ["Routine follow-up", "Review before rollout", "Blocks rollout"],
-        },
-    },
-}
-request = Request(
-    "http://127.0.0.1:8000/v1/systemone",
-    data=json.dumps(body).encode(),
-    headers={
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + os.environ["LEAFANT_API_KEY"],
-    },
-)
-with urlopen(request, timeout=120) as response:
-    print(json.load(response)["answers"])
-```
+The experimental 4B reader scored **72.01%** across 13 S1Bench tasks, ahead of Laya Vega at **46.81%** and behind archived Jev 1.13 at **76.10%**. The right panel compares Leaf Ant and Vega at the same number of answers within each task. [Full benchmark guide](docs/BENCHMARKS.md#s1bench)
 
-## How it works
+![S1Bench compares three models on the same 3,880 questions and shows Leaf Ant and Laya Vega errors at matched coverage.](assets/s1bench.png)
 
-The server accepts explicit questions and dispatches to the configured reader. The native long-context reader evaluates answer codes on a pinned pretrained backbone. The Flash architecture encodes candidate options independently, conditions them on the question and state, and mixes information across the option set before decoding. The CPU specialist uses fitted probability models for four registered workflow schemas.
+For the CPU pilot, confidence determines how often Leaf Ant answers. It answered **342 of 2,000 archived workflow questions** at the selected floor and got **6 of those answers wrong**. Live qualification still requires representative, independently reviewed cases. [Accuracy by workflow](docs/BENCHMARKS.md#typed-workflows) · [Pilot threshold curve](docs/BENCHMARKS.md#pilot-accuracy-and-coverage) · [Long-context accuracy and latency](docs/BENCHMARKS.md#long-context)
 
-| Where to start | Source |
-| --- | --- |
-| HTTP entry point, validation, and request limits | [`leafant/serve.py`](leafant/serve.py) |
-| Native text reader and pretrained backbone pins | [`leafant/long_reader.py`](leafant/long_reader.py) · [`leafant/reader_limits.py`](leafant/reader_limits.py) |
-| Flash backbone, option mixing, and checkpoint design | [Architecture guide](docs/FLASH_ARCHITECTURE.md) |
-| Registered workflow schemas and CPU inference | [`leafant/workflow_specialist.py`](leafant/workflow_specialist.py) |
-| Local tests and dependency setup | [Development guide](docs/DEVELOPMENT.md) |
+## Project documentation
 
-This checkout contains source code and documentation. The CPU pilot requires the separately distributed fitted workflow artifact. When using your own checkpoint, keep its configuration and tokenizer files together with the weights.
+[Development and reproduction](docs/DEVELOPMENT.md) · [Architecture](docs/FLASH_ARCHITECTURE.md)
 
-## Current status
-
-Leaf Ant is an engineering preview. The four-schema CPU specialist qualified for a human-reviewed pilot. On 2,000 archived decisions, it accepted 342 at a 0.75 confidence floor and made six errors among those accepted. General long-context quality and hosted production performance remain under evaluation. [Measured quality, coverage, and latency](docs/BENCHMARKS.md)
-
-## Attribution
-
-Leaf Ant's typed API, serving code, workflow specialist, and experimental Flash architecture live in this repository. The native 4B reader uses a pretrained Qwen3 checkpoint. The multilingual Flash architecture uses multilingual E5 as its encoder. Their weights and upstream licenses come from the respective model publishers. Jev and Laya appear in benchmark comparisons. [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) · [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small)
+The native reader uses pinned Qwen3 weights. The separate experimental Flash encoder uses multilingual E5. [Qwen3 4B](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) · [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small)

@@ -1,0 +1,336 @@
+{
+  "scope": "Aggregate measurements from archived benchmark cases and synthetic context fixtures.",
+  "source_fingerprints": {
+    "backbone-comparison/verification.json": "7722d141927136a76579764c25e80b13da62b8bfbba1f2c63b99eb3ba3a9db37",
+    "s1bench-laya-vega/verification.json": "974d435026879cb2b803d5ae63350822a0672568c5eaf064d1085545923a622f",
+    "schema-specialist/verification.json": "653b142524c7b8a35fb13d530236f378b6a28454cae3036dbf4631335b241e4b",
+    "schema-specialist/operating-points.json": "34f69fea5df0c6286ed477ff81e654df62bc3ba12391b71173762392d9801df4",
+    "4b-context-http/verification.json": "d49aafa2873a9c93ef32d0481e68f6075154f82be629029431ae6864ecfd8f2c",
+    "prefix-edits-t4/verification.json": "599454749ca06beaee7bb1879726d6f1f545d7e1ba3f7576323768ff2768fdc0"
+  },
+  "image_fingerprints": {
+    "s1bench.png": "03c36dafd7ba1888034b26cd8b3ab97b1bbcfd253af29d25eef559665fe17e3e",
+    "s1bench-tasks.png": "b70c6a47ccacdd5024e1deb44748c4cfd478b75bc6a65fd4813af3c260b110d6",
+    "workflow-benchmarks.png": "0c1c23b257771dac6744644cb315e99c0aed10f0f68ebcace5189a42908cd8a4",
+    "workflow-pilot-coverage.png": "bcaca8b26f0c502a79bb92e82d83b43ce810de97aa42eaf5d9a03bd8a1b34715",
+    "long-context.png": "9ab020177faec529b1840fb8c47c77f5285792a821548d129d8bb4d7ff40146f",
+    "long-context-cache.png": "e47ffceecf848e3cf4108ed2e110ba6eb4cda70ef462a7bcd402ef807ee3aba0"
+  },
+  "s1bench": {
+    "cases": 3880,
+    "native_4b_macro": 0.7201268191512172,
+    "archive_jev_macro": 0.761,
+    "laya_vega_macro": 0.4681294739028969,
+    "matched_answer_count_per_model": 1941,
+    "native_4b_errors_at_matched_coverage": 385,
+    "vega_errors_at_matched_coverage": 929,
+    "by_task": {
+      "vitaminc-dev": {
+        "cases": 599,
+        "native_4b_correct": 392,
+        "jev_archive_accuracy": 0.801,
+        "laya_vega_correct": 71
+      },
+      "massive-en-US": {
+        "cases": 350,
+        "native_4b_correct": 286,
+        "jev_archive_accuracy": 0.874,
+        "laya_vega_correct": 182
+      },
+      "massive-de-DE": {
+        "cases": 350,
+        "native_4b_correct": 273,
+        "jev_archive_accuracy": 0.871,
+        "laya_vega_correct": 122
+      },
+      "boolq": {
+        "cases": 300,
+        "native_4b_correct": 248,
+        "jev_archive_accuracy": 0.893,
+        "laya_vega_correct": 196
+      },
+      "squad2": {
+        "cases": 299,
+        "native_4b_correct": 243,
+        "jev_archive_accuracy": 0.836,
+        "laya_vega_correct": 163
+      },
+      "paws": {
+        "cases": 250,
+        "native_4b_correct": 209,
+        "jev_archive_accuracy": 0.9,
+        "laya_vega_correct": 122
+      },
+      "multinli": {
+        "cases": 299,
+        "native_4b_correct": 253,
+        "jev_archive_accuracy": 0.836,
+        "laya_vega_correct": 215
+      },
+      "civil_comments": {
+        "cases": 300,
+        "native_4b_correct": 215,
+        "jev_archive_accuracy": 0.803,
+        "laya_vega_correct": 268
+      },
+      "aegis2": {
+        "cases": 250,
+        "native_4b_correct": 197,
+        "jev_archive_accuracy": 0.804,
+        "laya_vega_correct": 113
+      },
+      "helpsteer2": {
+        "cases": 249,
+        "native_4b_correct": 107,
+        "jev_archive_accuracy": 0.341,
+        "laya_vega_correct": 92
+      },
+      "summeval-relevance": {
+        "cases": 240,
+        "native_4b_correct": 67,
+        "jev_archive_accuracy": 0.358,
+        "laya_vega_correct": 94
+      },
+      "summeval-consistency": {
+        "cases": 144,
+        "native_4b_correct": 126,
+        "jev_archive_accuracy": 0.812,
+        "laya_vega_correct": 62
+      },
+      "pubmedqa": {
+        "cases": 250,
+        "native_4b_correct": 175,
+        "jev_archive_accuracy": 0.764,
+        "laya_vega_correct": 39
+      }
+    }
+  },
+  "typed_workflows": {
+    "artifact_sha256": "9c273602c52eb0dedc5ed5e0aea49e8a78e10f08b29993ff32cd6c25040328f1",
+    "by_workflow": {
+      "all": {
+        "selected": {
+          "n": 2000,
+          "correct": 1478
+        },
+        "jev": {
+          "n": 2000,
+          "correct": 1476
+        },
+        "laya": {
+          "n": 2000,
+          "correct": 1531
+        }
+      },
+      "agent_trace_observability": {
+        "selected": {
+          "n": 500,
+          "correct": 356
+        },
+        "jev": {
+          "n": 500,
+          "correct": 321
+        },
+        "laya": {
+          "n": 500,
+          "correct": 365
+        }
+      },
+      "customer_service": {
+        "selected": {
+          "n": 500,
+          "correct": 353
+        },
+        "jev": {
+          "n": 500,
+          "correct": 397
+        },
+        "laya": {
+          "n": 500,
+          "correct": 383
+        }
+      },
+      "invoice_processing": {
+        "selected": {
+          "n": 500,
+          "correct": 403
+        },
+        "jev": {
+          "n": 500,
+          "correct": 388
+        },
+        "laya": {
+          "n": 500,
+          "correct": 400
+        }
+      },
+      "security_incidents": {
+        "selected": {
+          "n": 500,
+          "correct": 366
+        },
+        "jev": {
+          "n": 500,
+          "correct": 370
+        },
+        "laya": {
+          "n": 500,
+          "correct": 383
+        }
+      }
+    },
+    "paired_bootstrap": {
+      "jev": {
+        "delta_correct": 2,
+        "accuracy_delta_95": [
+          -0.0245,
+          0.026
+        ]
+      },
+      "laya": {
+        "delta_correct": -53,
+        "accuracy_delta_95": [
+          -0.0465,
+          -0.0065
+        ]
+      }
+    },
+    "served_threshold": 0.75,
+    "threshold_sweep": {
+      "0.0": {
+        "accepted": 2000,
+        "wrong": 618,
+        "eligible": 2000,
+        "coverage": 1.0,
+        "error": 0.309
+      },
+      "0.5": {
+        "accepted": 1190,
+        "wrong": 191,
+        "eligible": 2000,
+        "coverage": 0.595,
+        "error": 0.16050420168067228
+      },
+      "0.55": {
+        "accepted": 935,
+        "wrong": 98,
+        "eligible": 2000,
+        "coverage": 0.4675,
+        "error": 0.10481283422459893
+      },
+      "0.6": {
+        "accepted": 740,
+        "wrong": 61,
+        "eligible": 2000,
+        "coverage": 0.37,
+        "error": 0.08243243243243244
+      },
+      "0.65": {
+        "accepted": 561,
+        "wrong": 28,
+        "eligible": 2000,
+        "coverage": 0.2805,
+        "error": 0.049910873440285206
+      },
+      "0.7": {
+        "accepted": 426,
+        "wrong": 11,
+        "eligible": 2000,
+        "coverage": 0.213,
+        "error": 0.025821596244131457
+      },
+      "0.75": {
+        "accepted": 342,
+        "wrong": 6,
+        "eligible": 2000,
+        "coverage": 0.171,
+        "error": 0.017543859649122806
+      },
+      "0.8": {
+        "accepted": 277,
+        "wrong": 2,
+        "eligible": 2000,
+        "coverage": 0.1385,
+        "error": 0.007220216606498195
+      },
+      "0.85": {
+        "accepted": 232,
+        "wrong": 2,
+        "eligible": 2000,
+        "coverage": 0.116,
+        "error": 0.008620689655172414
+      },
+      "0.9": {
+        "accepted": 190,
+        "wrong": 0,
+        "eligible": 2000,
+        "coverage": 0.095,
+        "error": 0.0
+      },
+      "0.95": {
+        "accepted": 156,
+        "wrong": 0,
+        "eligible": 2000,
+        "coverage": 0.078,
+        "error": 0.0
+      },
+      "1.0": {
+        "accepted": 0,
+        "wrong": 0,
+        "eligible": 2000,
+        "coverage": 0.0,
+        "error": null
+      }
+    }
+  },
+  "context_4b": {
+    "total_context_cases": 36,
+    "context_cases_served": 36,
+    "correct": 18,
+    "correct_by_task": {
+      "release": 12,
+      "reimbursement": 6
+    },
+    "selector_pairs": 18,
+    "both_edits_correct": 3,
+    "median_successful_context_ms": 56616.50615749988,
+    "exact_32k_late_pair": true,
+    "late_pair_both_correct": false,
+    "exact_64k_request": true,
+    "full_request_correct": 3,
+    "overflow_pair_rejected": true,
+    "overflow_request_rejected": true,
+    "statuses": {
+      "200": 40,
+      "422": 2
+    },
+    "predictions_sha256": "1bcb1f4047ccfe1acbe451fb48299e753f9f073202647c22bcbbffdcf63e8899"
+  },
+  "context_cache_1p5b": {
+    "hardware": "NVIDIA Tesla T4",
+    "tail_edits": [
+      {
+        "length": 8192,
+        "tag": "edit",
+        "reused": 7680,
+        "state_tokens": 8192,
+        "direct_ms": 1965.1148799999874,
+        "block_ms": 246.80693700000234,
+        "speed_ratio": 7.962154159386406,
+        "changed": false,
+        "max_abs_probability_delta": 0.0
+      },
+      {
+        "length": 31000,
+        "tag": "edit",
+        "reused": 30720,
+        "state_tokens": 31000,
+        "direct_ms": 16195.87579299997,
+        "block_ms": 598.1995930000039,
+        "speed_ratio": 27.074367790484043,
+        "changed": false,
+        "max_abs_probability_delta": 0.0
+      }
+    ]
+  }
+}
