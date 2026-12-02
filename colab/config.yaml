@@ -5,8 +5,8 @@ model:
   model_name: leaf-ant-flash
   architecture_version: flash/1
   publisher: PlutoAI
-  publisher_url: https://plutoai.one
-  publisher_urls: [https://plutoai.one, https://plutosi.one]
+  publisher_url: https://plutosi.one
+  publisher_urls: [https://plutosi.one]
   backbone: intfloat/multilingual-e5-small
   d_model: 384
   n_heads: 6

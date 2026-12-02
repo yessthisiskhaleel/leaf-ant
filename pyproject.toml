@@ -6,8 +6,7 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "torch>=2.6"]
 
 [project.urls]
-Publisher = "https://plutoai.one"
-PublisherAlternative = "https://plutosi.one"
+Publisher = "https://plutosi.one"
 
 [project.scripts]
 leafant = "leafant.cli:main"

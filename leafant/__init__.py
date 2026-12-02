@@ -32,8 +32,8 @@ def __dir__():
 __version__ = "0.2.0a1"
 MODEL_NAME = "Leaf Ant Flash"
 PUBLISHER = "PlutoAI"
-PUBLISHER_URL = "https://plutoai.one"
-PUBLISHER_URLS = ("https://plutoai.one", "https://plutosi.one")
+PUBLISHER_URL = "https://plutosi.one"
+PUBLISHER_URLS = (PUBLISHER_URL,)
 
 __all__ = ["LeafAnt", "LeafAntModel", "TrainConfig", "finetune", "read_jsonl",
            "write_jsonl", "dedupe_rows", "seed_everything", "MultiTaskConfig",

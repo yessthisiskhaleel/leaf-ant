@@ -58,6 +58,8 @@ def completed_run(run):
 
 
 def package_checkpoint(run, output):
+    from leafant import PUBLISHER_URL, PUBLISHER_URLS
+
     run, summary, job, gpu = completed_run(run)
     checkpoint = run / "checkpoint"
     config_file = checkpoint / "config.json"
@@ -65,7 +67,8 @@ def package_checkpoint(run, output):
     config = specification.get("config", {})
     if config.get("model_name") != "leaf-ant-flash" or config.get("architecture_version") != "flash/1":
         raise ValueError("This exporter requires a Flash checkpoint, not a legacy reference model")
-    if set(config.get("publisher_urls", [])) != {"https://plutoai.one", "https://plutosi.one"}:
+    publisher_urls = config.get("publisher_urls")
+    if not isinstance(publisher_urls, list) or PUBLISHER_URL not in publisher_urls:
         raise ValueError("The checkpoint publisher metadata does not match the Flash release")
     output = Path(output).resolve()
     if output.exists() or output.is_relative_to(run):
@@ -128,7 +131,7 @@ def package_checkpoint(run, output):
             files[prefix + "/" + path.relative_to(directory).as_posix()] = path
     hashes = {name: {"sha256": sha256_file(path), "bytes": path.stat().st_size} for name, path in files.items()}
     manifest = {"format": "leafant-selfhost-artifact/1", "model": "Leaf Ant Flash", "version": __version__,
-                "architecture_version": "flash/1", "publisher": "PlutoAI", "publisher_urls": config["publisher_urls"],
+                "architecture_version": "flash/1", "publisher": "PlutoAI", "publisher_urls": list(PUBLISHER_URLS),
                 "training_source_sha256": job["source_sha256"], "training_complete": True,
                 "optimizer_steps": summary["history"]["steps"], "best_validation_score": summary["history"]["best_score"],
                 "training_data_sha256": summary["data_manifest"]["sha256"], "training_gpu": gpu,
@@ -136,9 +139,9 @@ def package_checkpoint(run, output):
                 "offline_cpu_contract_check": True, "option_permutation_max_drift": drift,
                 "benchmark_superiority_established": False, "production_readiness": "requires quality and deployment evidence",
                 "files": hashes}
-    readme = """# Leaf Ant Flash by PlutoAI
+    readme = f"""# Leaf Ant Flash by PlutoAI
 
-https://plutoai.one / https://plutosi.one
+{PUBLISHER_URL}
 
 Install from the extracted runtime directory:
 

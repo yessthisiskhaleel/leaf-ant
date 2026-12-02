@@ -1,6 +1,6 @@
 # Leaf Ant Flash decision policy
 
-Publisher: PlutoAI — https://plutoai.one / https://plutosi.one
+Publisher: PlutoAI — https://plutosi.one
 
 Leaf Ant Flash is an encoder that returns typed decisions. It does not generate
 text or accept a special system-message role. The following is a policy template

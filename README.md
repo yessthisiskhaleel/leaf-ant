@@ -2,7 +2,7 @@
 
 **A System 1 decision model for coding agents and software workflows.** Send a log, message, or structured record and ask a Choice, Boolean, or Score question. Leaf Ant returns probabilities and a decision your code can use for routing, triage, or review.
 
-Built by **PlutoAI**. [Project website](https://plutoai.one) · [CPU pilot](#self-host-the-workflow-pilot) · [Typed API](#run-a-model-decision) · [Benchmarks](docs/BENCHMARKS.md)
+Built by **PlutoAI**. [Project website](https://plutosi.one) · [CPU pilot](#self-host-the-workflow-pilot) · [Typed API](#run-a-model-decision) · [Benchmarks](docs/BENCHMARKS.md)
 
 ## What a decision looks like
 

@@ -3,7 +3,6 @@
   "architecture_version": "flash/1",
   "model_name": "leaf-ant-flash",
   "publisher_urls": [
-    "https://plutoai.one",
     "https://plutosi.one"
   ],
   "config_source": "https://huggingface.co/intfloat/multilingual-e5-small/raw/main/config.json",

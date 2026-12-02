@@ -1,6 +1,6 @@
 # Leaf Ant Flash by PlutoAI
 
-Publisher: [plutoai.one](https://plutoai.one) / [plutosi.one](https://plutosi.one).
+Publisher: [plutosi.one](https://plutosi.one).
 Python package: leafant 0.2.0a1. Model identifier: leaf-ant-flash.
 Architecture revision: flash/1. Status: architecture preview requiring cloud
 training and benchmark validation.

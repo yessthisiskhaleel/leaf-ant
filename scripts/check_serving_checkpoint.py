@@ -111,6 +111,8 @@ def peak_memory_mib(pid):
 
 
 def probe(checkpoint, output, device="cpu", repetitions=30):
+    from leafant import PUBLISHER_URLS
+
     if repetitions < 1:
         raise ValueError("repetitions must be positive")
     checkpoint = Path(checkpoint).resolve()
@@ -159,8 +161,7 @@ def probe(checkpoint, output, device="cpu", repetitions=30):
                     if time.perf_counter() - started > 120:
                         raise RuntimeError("Server did not become ready within 120 seconds")
                     time.sleep(.5)
-                if health.get("model") != "leaf-ant-flash" or set(health.get("publisher_urls", [])) != {
-                        "https://plutoai.one", "https://plutosi.one"}:
+                if health.get("model") != "leaf-ant-flash" or health.get("publisher_urls") != list(PUBLISHER_URLS):
                     raise ValueError("Server loaded the wrong model or publisher metadata")
                 run = {"startup_seconds": time.perf_counter() - started, "health": health}
                 code, response, _ = request(endpoint, fixture, token)
