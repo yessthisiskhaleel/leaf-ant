@@ -17,6 +17,6 @@ print(result["answers"]["release"])
 
 The default text reader downloads pinned weights on first use. It selects CUDA when available and otherwise uses CPU. Use the separate CPU workflow bundle for lower-memory inference on its four registered schemas.
 
-Install the HTTP extra to run `leafant-serve`. The Python API and HTTP server are an engineering preview.
+Install the HTTP extra to run `leafant-serve`. Use the fitted CPU specialist for human-reviewed pilots on the registered workflows.
 
 [Documentation and benchmarks](https://github.com/yessthisiskhaleel/leaf-ant-flash) · [PlutoAI](https://plutosi.one)

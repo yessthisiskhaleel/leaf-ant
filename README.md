@@ -6,7 +6,7 @@ Built by **PlutoAI**. [Install](#installation) · [Python quickstart](#quickstar
 
 ## Installation
 
-Leaf Ant Flash is available on PyPI as an engineering preview. Use Python 3.10 or later in a virtual environment. [PyPI release](https://pypi.org/project/leafant/0.2.0a1/)
+Install Leaf Ant Flash from PyPI to run typed decisions locally. Use Python 3.10 or later in a virtual environment and pass `--pre` to select the current `0.2.0a1` release. [PyPI release](https://pypi.org/project/leafant/0.2.0a1/)
 
 ```sh
 python -m pip install --pre leafant
@@ -166,7 +166,7 @@ The client sends unclear, missing, or declined evidence to review and returns th
 | Reader | Use it for | Status |
 | --- | --- | --- |
 | **CPU workflow specialist** | Registered questions for agent traces, customer service, invoices, and security incidents | Self-hostable, human-reviewed pilot |
-| **General text reader** | General text and JSON questions, including long logs and documents | Experimental. Up to 32,000 tokens for state plus one question and 64,000 per request |
+| **General text reader** | General text and JSON questions, including long logs and documents | Python and HTTP. Up to 32,000 tokens for state plus one question and 64,000 per request |
 | **Optional visual reader** | Typed questions about a referenced PNG or JPEG | Experimental and requires separate model files |
 
 The general text reader answered 286 of 350 English and 273 of 350 German MASSIVE intent questions correctly. Those measurements cover two locales on one task. [Multilingual evidence](docs/BENCHMARKS.md#multilingual-text)
@@ -196,7 +196,7 @@ If you already have a Hugging Face repository with the qualified weights archive
 
 ### S1Bench
 
-The experimental text reader scored **72.01%** across 13 tasks, ahead of Laya Vega at **46.81%** and behind archived Jev 1.13 at **76.10%**. Each task has equal weight in the average. In the right panel, each model chose which questions it would answer, with the same answer count within each task. Leaf Ant made **385 errors** and Vega made **929**, each out of **1,941 answers**. [Benchmark protocol](docs/BENCHMARKS.md#s1bench)
+The text reader scored **72.01%** across 13 tasks, ahead of Laya Vega at **46.81%** and behind archived Jev 1.13 at **76.10%**. Each task has equal weight in the average. In the right panel, each model chose which questions it would answer, with the same answer count within each task. Leaf Ant made **385 errors** and Vega made **929**, each out of **1,941 answers**. [Benchmark protocol](docs/BENCHMARKS.md#s1bench)
 
 ![S1Bench aggregate accuracy and error counts at matched coverage.](assets/s1bench.png)
 
@@ -223,11 +223,11 @@ At the **0.75** confidence floor, the CPU pilot answered **342 of 2,000 question
 
 ### Long-context accuracy and latency
 
-In development tests, the text reader answered **18 of 36** long cases correctly and **3 of 5** questions correctly on the full 64,000-token request. It answered both versions correctly in **3 of 18** cases where an edit changed a decisive fact. The table reports whole-request latency on an NVIDIA T4. [Long-context protocol](docs/BENCHMARKS.md#long-context)
+In development tests, the text reader answered **18 of 36** long cases correctly and **3 of 5** questions correctly on the full 64,000-token request. It answered both versions correctly in **3 of 18** cases where an edit changed a decisive fact. The table reports whole-request latency. [Long-context protocol](docs/BENCHMARKS.md#long-context)
 
 ![Long-context accuracy and HTTP response time by test fixture.](assets/long-context.png)
 
-In a separate cache experiment on an NVIDIA T4, reusing the unchanged text of a **31,000-token log** reduced response time after an edit from **16.20 s to 0.60 s**. The reader returned the old status in both modes. [Cache test conditions](docs/BENCHMARKS.md#speed-after-editing-a-long-log)
+In a separate cache experiment, reusing the unchanged text of a **31,000-token log** reduced response time after an edit from **16.20 s to 0.60 s**. The reader returned the old status in both modes. [Cache test conditions](docs/BENCHMARKS.md#speed-after-editing-a-long-log)
 
 <details>
 <summary>Cache speed at 8,192 and 31,000 tokens</summary>

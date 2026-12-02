@@ -13,8 +13,8 @@
     "s1bench-tasks.png": "b70c6a47ccacdd5024e1deb44748c4cfd478b75bc6a65fd4813af3c260b110d6",
     "workflow-benchmarks.png": "0c1c23b257771dac6744644cb315e99c0aed10f0f68ebcace5189a42908cd8a4",
     "workflow-pilot-coverage.png": "bcaca8b26f0c502a79bb92e82d83b43ce810de97aa42eaf5d9a03bd8a1b34715",
-    "long-context.png": "9ab020177faec529b1840fb8c47c77f5285792a821548d129d8bb4d7ff40146f",
-    "long-context-cache.png": "e47ffceecf848e3cf4108ed2e110ba6eb4cda70ef462a7bcd402ef807ee3aba0"
+    "long-context.png": "ef5471627f329ad253f9285ddbcce86b1bd22ef4758c9f4c5a123938e0af1946",
+    "long-context-cache.png": "e8982a790158d6b41d4c6d26b6ff42fc5bc69ac303fd966218151041d71d7afa"
   },
   "s1bench": {
     "cases": 3880,
