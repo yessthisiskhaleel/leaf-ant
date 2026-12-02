@@ -6,66 +6,68 @@ Built by **PlutoAI**. [Install](#installation) · [Python quickstart](#quickstar
 
 ## Installation
 
-Use Python 3.10 or later. Install from the repository while the PyPI distribution is pending. The commands assume you have a checkout.
-
-**macOS or Linux**
+Leaf Ant Flash is available on PyPI as an engineering preview. Use Python 3.10 or later in a virtual environment. [PyPI release](https://pypi.org/project/leafant/0.2.0a1/)
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
+python -m pip install --pre leafant
 ```
 
-**Windows PowerShell**
+Install the HTTP extra for the self-hosted server.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\python.exe -c "import leafant; print(leafant.__version__)"
+```sh
+python -m pip install --pre "leafant[serve]"
 ```
 
-The base install includes the Python reader. Use `python -m pip install ".[serve]"` in the same environment to add the HTTP server. Choose a compatible PyTorch build if you use a GPU. [PyTorch install selector](https://pytorch.org/get-started/locally/)
+The install provides the Python code and runtime dependencies. The default text reader downloads its weights on first use and reuses the local Hugging Face cache. The fitted CPU specialist uses a separate weights archive. [Reader and device options](docs/TYPED_API.md#reader-and-device) · [CPU workflow setup](docs/WORKFLOW_SERVICE.md)
+
+Developers working from a source checkout can use `python -m pip install .` or `python -m pip install ".[serve]"`. [Development guide](docs/DEVELOPMENT.md)
 
 ## Quickstart
 
-Ask a question over a structured release record. The first call to `load_reader()` downloads the default model and selects a device.
+Ask whether a failed check should send the release to review. The example works from a PyPI install.
 
 ```python
-import json
-from pathlib import Path
-
 from leafant import load_reader
 
 reader = load_reader()
-request = json.loads(Path("examples/decision.json").read_text(encoding="utf-8"))
-result = reader.predict(request["state"], request["questions"])
+result = reader.predict(
+    "Unit tests passed. The payment integration check failed.",
+    {
+        "release_check": {
+            "type": "choice",
+            "instructions": "Should the release proceed?",
+            "criteria": {
+                "proceed": "All required checks passed",
+                "review": "A required check failed or has no result",
+            },
+        }
+    },
+)
 answer = result["answers"]["release_check"]
 print(answer["decision"])
 print(answer["probabilities"])
 ```
 
-Run the example from the repository root. Model files stay in the Hugging Face cache. The general reader needs enough memory for its weights and inputs. The separate CPU bundle is the smaller download for the registered workflows. [Example input](examples/decision.json) · [Reader and device options](docs/TYPED_API.md#reader-and-device)
-
 ## Self-host the HTTP server
 
-From the repository root, install the HTTP extra and set a local API key. The server binds to `127.0.0.1:8000` by default. The endpoint is available when `GET /health` reports `ready: true`.
+Install the HTTP extra and set a local API key. The server listens on `127.0.0.1:8000` and serves requests once `GET /health` reports `ready: true`.
 
 ```sh
-python -m pip install ".[serve]"
+python -m pip install --pre "leafant[serve]"
 export LEAFANT_API_KEY="choose-a-local-key"
 leafant-serve
 ```
 
-In another terminal, set the same API key and ask whether a failed check should send the release to review.
+In a second terminal, set the same key and send a decision request.
 
 ```sh
 curl -sS http://127.0.0.1:8000/v1/systemone \
   -H "Authorization: Bearer $LEAFANT_API_KEY" \
   -H "Content-Type: application/json" \
-  --data-binary @examples/decision.json
+  --data '{"state":"Unit tests passed. The payment integration check failed.","questions":{"release_check":{"type":"choice","instructions":"Should the release proceed?","criteria":{"proceed":"All required checks passed","review":"A required check failed or has no result"}}}}'
 ```
 
-Read `answers.release_check.decision` for the suggested action and `answers.release_check.probabilities` for the scores of both options. [Example request](examples/decision.json) · [PowerShell, device options, and API details](docs/TYPED_API.md)
+Read `answers.release_check.decision` for the suggested action and `answers.release_check.probabilities` for the scores of both options. [PowerShell and API details](docs/TYPED_API.md)
 
 For a server used by other machines, configure authentication and TLS at your ingress. Keep the server’s loopback default for local use. `--max-queued` caps the queue, and `--queue-timeout-ms` controls how long a request can wait for the inference worker. Busy requests return HTTP 429. [Server options and errors](docs/TYPED_API.md)
 

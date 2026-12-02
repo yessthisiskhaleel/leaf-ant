@@ -4,20 +4,33 @@ A request contains a shared `state` and a `questions` object. The caller defines
 
 ## Start the server
 
-From the repository root, install `python -m pip install ".[serve]"`. Set an API key in the server and client environments. In Bash or Zsh, run `export LEAFANT_API_KEY="choose-a-local-key"`. In Windows PowerShell, run the following.
+Install the server with `python -m pip install --pre "leafant[serve]"`. Set an API key in the server and client environments. In Bash or Zsh, run `export LEAFANT_API_KEY="choose-a-local-key"`. In Windows PowerShell, run the following.
 
 ```powershell
 $env:LEAFANT_API_KEY = "choose-a-local-key"
 leafant-serve
 ```
 
-In another PowerShell window, set the same key and send the [example release decision](../examples/decision.json) from the repository root.
+In another PowerShell window, set the same key. Use the request below or send the [example request file](../examples/decision.json) from a source checkout.
 
 ```powershell
-curl.exe -sS http://127.0.0.1:8000/v1/systemone `
+$request = @{
+    state = "Unit tests passed. The payment integration check failed."
+    questions = @{
+        release_check = @{
+            type = "choice"
+            instructions = "Should the release proceed?"
+            criteria = @{
+                proceed = "All required checks passed"
+                review = "A required check failed or has no result"
+            }
+        }
+    }
+} | ConvertTo-Json -Depth 6 -Compress
+$request | curl.exe -sS http://127.0.0.1:8000/v1/systemone `
   -H "Authorization: Bearer $env:LEAFANT_API_KEY" `
   -H "Content-Type: application/json" `
-  --data-binary "@examples/decision.json"
+  --data-binary "@-"
 ```
 
 ### Reader and device

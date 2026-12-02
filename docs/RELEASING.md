@@ -1,6 +1,6 @@
 # Release Leaf Ant
 
-The distribution is named `leafant`. The install command for an indexed release is `python -m pip install leafant`. Use `python -m pip install "leafant[serve]"` for the HTTP server. For a preview version, use `--pre` or pin the version. The current quickstart installs from a source checkout while the PyPI release is pending.
+The first public preview is **0.2.0a1**. Install it with `python -m pip install --pre leafant` or `python -m pip install --pre "leafant[serve]"` for the HTTP server. Update the package version before uploading a new release. [Current PyPI release](https://pypi.org/project/leafant/0.2.0a1/)
 
 ## Build and check the distribution
 
