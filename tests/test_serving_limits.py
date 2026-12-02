@@ -397,3 +397,45 @@ def test_pretrained_reader_serves_pinned_original_weights(monkeypatch, semantic_
         assert response.status_code == 200 and response.json()["answers"]["test"]["type"] == "noul"
     with pytest.raises(ValueError):
         create_app(pretrained_reader=name,long_reader_adapter="local.pt")
+
+
+@pytest.mark.parametrize(
+    "arguments,cuda_available,expected_reader,expected_device",
+    [
+        ([], True, "default", "cuda"),
+        ([], False, "default", "cpu"),
+        (["--device", "cpu"], True, "default", "cpu"),
+        (["--workflow-specialist", "weights.zip"], True, None, "cpu"),
+        (["--pretrained-reader", "Qwen/Qwen2.5-1.5B-Instruct"], True, "Qwen/Qwen2.5-1.5B-Instruct", "cpu"),
+    ],
+)
+def test_serve_cli_selects_default_reader_and_preserves_explicit_selection(
+    monkeypatch, arguments, cuda_available, expected_reader, expected_device,
+):
+    import torch
+    import uvicorn
+    from leafant import serve
+    from leafant.reader_limits import DEFAULT_TEXT_READER
+
+    launch = {}
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: cuda_available)
+    monkeypatch.setattr(serve, "create_app", lambda **options: options)
+    monkeypatch.setattr(uvicorn, "run", lambda app, **options: launch.update(app, **options))
+    serve.main(arguments)
+
+    assert launch["pretrained_reader"] == (DEFAULT_TEXT_READER if expected_reader == "default" else expected_reader)
+    assert launch["device"] == expected_device
+    assert launch["workflow_specialist"] == ("weights.zip" if "--workflow-specialist" in arguments else None)
+    assert launch["host"] == "127.0.0.1"
+
+
+def test_python_quickstart_loads_the_same_default_reader(monkeypatch):
+    from leafant import load_reader
+    from leafant import long_reader
+    from leafant.reader_limits import DEFAULT_TEXT_READER
+
+    monkeypatch.setattr(long_reader, "default_device", lambda: "cuda")
+    monkeypatch.setattr(long_reader.LongReader, "load_pretrained", lambda model, device: (model, device))
+
+    assert load_reader() == (DEFAULT_TEXT_READER, "cuda")
+    assert load_reader(device="cpu") == (DEFAULT_TEXT_READER, "cpu")

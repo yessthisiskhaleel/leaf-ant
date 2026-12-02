@@ -2,8 +2,9 @@
 name = "leafant"
 version = "0.2.0a1"
 description = "Leaf Ant Flash by PlutoAI - lightweight typed decisions with adaptive option-set attention"
+readme = "docs/PACKAGE.md"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.26", "torch>=2.6"]
+dependencies = ["numpy>=1.26", "torch>=2.6", "transformers>=4.57,<5", "safetensors", "sentencepiece"]
 
 [project.urls]
 Publisher = "https://plutosi.one"

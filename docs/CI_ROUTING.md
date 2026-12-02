@@ -10,7 +10,7 @@ From the repository root, run the example with Python 3.10 or newer. It reads a 
 python scripts/shadow_ci_route.py examples/ci-exit-status.json
 ```
 
-For a public GitHub Actions job, collect the failure annotations. Use a completed failed or timed-out job and its job ID. Run the second command with the [Leaf Ant server](../README.md#run-a-model-decision) running and the same `LEAFANT_API_KEY` in the client's environment.
+For a public GitHub Actions job, collect the failure annotations. Use a completed failed or timed-out job and its job ID. Run the second command with the [Leaf Ant server](../README.md#self-host-the-http-server) running and the same `LEAFANT_API_KEY` in the client's environment.
 
 ```bash
 python scripts/github_ci_input.py python/cpython 141864770234 --failure-annotations > ci-input.json

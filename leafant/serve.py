@@ -281,7 +281,7 @@ def create_app(agent=None, checkpoint=None, device="cpu", api_key=None, *, queue
 
 
 def main(argv=None):
-    from .reader_limits import PRETRAINED_READERS
+    from .reader_limits import DEFAULT_TEXT_READER, PRETRAINED_READERS, default_device
     parser = argparse.ArgumentParser(description=__doc__)
     checkpoint = parser.add_mutually_exclusive_group()
     checkpoint.add_argument("--checkpoint")
@@ -301,7 +301,7 @@ def main(argv=None):
     parser.add_argument("--image-decisions", action="store_true",
                         help="Load the pinned cached Qwen3-VL image reader for single-image Choice, Noul and Score questions")
     parser.add_argument("--workflow-specialist", help="Use a fitted workflow artifact for recognized schemas, optionally with a general reader")
-    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--device", help="Defaults to CUDA when available for the default reader, CPU for an explicit reader")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--queue-timeout-ms", type=float, default=50, help="Maximum wait for the inference worker in milliseconds")
@@ -309,10 +309,12 @@ def main(argv=None):
     parser.add_argument("--min-confidence", type=float, help="Minimum answer probability for every request")
     parser.add_argument("--max-abstain-probability", type=float, help="Maximum abstention probability for every request")
     args = parser.parse_args(argv)
-    if not any((args.checkpoint,args.long_reader_adapter,args.pretrained_reader,args.workflow_specialist)):
-        parser.error("select a text reader or --workflow-specialist")
+    if not any((args.checkpoint, args.long_reader_adapter, args.pretrained_reader, args.workflow_specialist)):
+        args.pretrained_reader = DEFAULT_TEXT_READER
+        if args.device is None:
+            args.device = default_device()
     import uvicorn
-    uvicorn.run(create_app(checkpoint=args.checkpoint, device=args.device, queue_timeout_ms=args.queue_timeout_ms,
+    uvicorn.run(create_app(checkpoint=args.checkpoint, device=args.device or "cpu", queue_timeout_ms=args.queue_timeout_ms,
                            long_reader_adapter=args.long_reader_adapter, pretrained_reader=args.pretrained_reader,
                            box_model_dir=args.box_model_dir, token_budget_fanout=args.token_budget_fanout,
                            prefix_cache_mib=args.prefix_cache_mib, image_decisions=args.image_decisions, yes_no_tokens=args.yes_no_tokens,

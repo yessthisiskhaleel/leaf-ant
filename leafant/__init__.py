@@ -10,6 +10,7 @@ from importlib import import_module
 # Import each public entry point on first access. A standalone workflow process
 # needs NumPy and the web server but never executes a neural model.
 _PUBLIC_MODULES = {
+    "load_reader": "long_reader",
     "LeafAnt":"agent", "LeafAntModel":"model", "TrainConfig":"train", "finetune":"train",
     "read_jsonl":"data", "write_jsonl":"data", "dedupe_rows":"data", "seed_everything":"util",
     "MultiTaskConfig":"multitask", "finetune_multitask":"multitask",
@@ -35,7 +36,7 @@ PUBLISHER = "PlutoAI"
 PUBLISHER_URL = "https://plutosi.one"
 PUBLISHER_URLS = (PUBLISHER_URL,)
 
-__all__ = ["LeafAnt", "LeafAntModel", "TrainConfig", "finetune", "read_jsonl",
+__all__ = ["load_reader", "LeafAnt", "LeafAntModel", "TrainConfig", "finetune", "read_jsonl",
            "write_jsonl", "dedupe_rows", "seed_everything", "MultiTaskConfig",
            "finetune_multitask", "evaluate_suite",
            "full_eval", "order_flip_rate", "__version__"]

@@ -5,10 +5,17 @@ MODEL = 'Qwen/Qwen2.5-Coder-0.5B'
 REVISION = '8123ea2e9354afb7ffcc6c8641d1b2f5ecf18301'
 INSTRUCT = 'Qwen/Qwen2.5-1.5B-Instruct'
 INSTRUCT_REVISION = '989aa7980e4cf806f80c7fef2b1adb7bc71aa306'
+DEFAULT_TEXT_READER = 'Qwen/Qwen3-4B-Instruct-2507'
 PRETRAINED_READERS = {
     INSTRUCT: INSTRUCT_REVISION,
-    'Qwen/Qwen3-4B-Instruct-2507': 'cdbee75f17c01a7cc42f958dc650907174af0554',
+    DEFAULT_TEXT_READER: 'cdbee75f17c01a7cc42f958dc650907174af0554',
 }
+
+
+def default_device():
+    import torch
+
+    return "cuda" if torch.cuda.is_available() else "cpu"
 
 
 class ContextOverflow(ValueError):

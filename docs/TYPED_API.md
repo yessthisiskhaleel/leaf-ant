@@ -2,14 +2,29 @@
 
 A request contains a shared `state` and a `questions` object. The caller defines the possible outcomes for each question. The response includes an `answers` object with matching question IDs.
 
-## Start the reader
+## Start the server
 
-From the repository root, install the optional model and HTTP dependencies. Set `LEAFANT_API_KEY` in your environment before starting the server. This example uses the experimental native 4B reader on CUDA and downloads its pinned weights on first use.
+From the repository root, install `python -m pip install ".[serve]"`. Set an API key in the server and client environments. In Bash or Zsh, run `export LEAFANT_API_KEY="choose-a-local-key"`. In Windows PowerShell, run the following.
 
-```sh
-python -m pip install -e ".[hf,serve]"
-leafant-serve --pretrained-reader Qwen/Qwen3-4B-Instruct-2507 --device cuda
+```powershell
+$env:LEAFANT_API_KEY = "choose-a-local-key"
+leafant-serve
 ```
+
+In another PowerShell window, set the same key and send the [example release decision](../examples/decision.json) from the repository root.
+
+```powershell
+curl.exe -sS http://127.0.0.1:8000/v1/systemone `
+  -H "Authorization: Bearer $env:LEAFANT_API_KEY" `
+  -H "Content-Type: application/json" `
+  --data-binary "@examples/decision.json"
+```
+
+### Reader and device
+
+The default server loads the experimental Qwen3-4B-Instruct-2507 text reader from a pinned revision. It downloads the weights on first use and selects CUDA when available or CPU otherwise. The full reader needs substantial memory and is slower on CPU. For a lighter CPU deployment, use the separate workflow specialist bundle and its registered schemas. [CPU service guide](WORKFLOW_SERVICE.md) · [Default upstream weights](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) · [Reader pins and token limits](../leafant/reader_limits.py)
+
+Specify `--device cpu` or `--device cuda` to override device detection. Specify `--pretrained-reader` to pin one of the supported upstream readers by name, or use `--checkpoint` with a fitted Flash checkpoint. Run `leafant-serve --help` for supported flags. The experimental Flash encoder uses [multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small).
 
 ## Ask three questions about one record
 
@@ -67,3 +82,15 @@ with urlopen(request, timeout=120) as response:
 - **Score** returns a distribution over zero-based ordered levels, the most probable level, and a rounded expected decision.
 
 Set `min_confidence` to decline uncertain answers. If a question falls below the effective floor, the endpoint returns HTTP 422 with the answer details. Treat a declined decision as a request for review. The native reader also returns HTTP 422 with reason `max_tokens_exceeded` when a state and question exceed 32,000 tokens or a request exceeds 64,000 tokens across all its questions. The request total counts shared state once. [Question parser](../leafant/question_schema.py) · [HTTP API](../leafant/serve.py) · [Context measurements](BENCHMARKS.md#long-context)
+
+## Moving a System One client
+
+Leaf Ant serves the same `POST /v1/systemone` path and accepts shared `state` plus typed `questions`. Successful answers expose `choice`, `noul`, or `score`, depending on the question type. If a client requires Jev’s exact schema, check the following differences before switching it.
+
+| Surface | Leaf Ant behavior |
+| --- | --- |
+| Usage | The native reader reports its own token budget fields. The standalone CPU specialist has no tokenizer usage block. |
+| Declines | HTTP 422 with the available answers under `detail.answers`. |
+| Configured inputs | The CPU specialist requires an exact registered schema. General text questions use a text reader. |
+
+Integrations that parse Jev-specific usage fields, error codes, or response shape need an adapter and a client-level test before a base URL switch.

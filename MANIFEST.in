@@ -1,0 +1,8 @@
+graft assets
+graft docs
+graft examples
+graft prompts
+graft scripts
+include colab/config.yaml
+global-exclude *.py[cod]
+prune .pytest_cache

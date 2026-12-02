@@ -1,0 +1,16 @@
+{
+  "state": {
+    "change": "Checkout release",
+    "required_checks": {"unit_tests": "passed", "payment_integration": "failed"}
+  },
+  "questions": {
+    "release_check": {
+      "type": "choice",
+      "instructions": "Should the agent continue the release?",
+      "criteria": {
+        "continue": "All required checks passed",
+        "review": "At least one required check failed or has no result"
+      }
+    }
+  }
+}

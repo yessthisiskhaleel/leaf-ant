@@ -10,10 +10,15 @@ from torch import nn
 
 from .format import CHOICE, NOUL, SCORE, add_answer_metadata, choice_definitions, labeled_choice_options, normalize_questions, serialize_state
 
-from .reader_limits import (ContextOverflow, INSTRUCT, INSTRUCT_REVISION, MODEL, PAIR_LIMIT,
-                            PRETRAINED_READERS, REQUEST_LIMIT, REVISION, check_budget)
+from .reader_limits import (ContextOverflow, DEFAULT_TEXT_READER, INSTRUCT, INSTRUCT_REVISION, MODEL, PAIR_LIMIT,
+                            PRETRAINED_READERS, REQUEST_LIMIT, REVISION, check_budget, default_device)
 
 PREFILL_BLOCK_SIZE = 512
+
+
+def load_reader(device=None):
+    """Load the pinned default text reader for typed decisions."""
+    return LongReader.load_pretrained(DEFAULT_TEXT_READER, default_device() if device is None else device)
 
 
 def attention_projections(backbone):
