@@ -9,6 +9,9 @@ from zipfile import ZipFile
 
 import numpy as np
 
+QUALIFIED_ARTIFACT = "9c273602c52eb0dedc5ed5e0aea49e8a78e10f08b29993ff32cd6c25040328f1"
+QUALIFIED_ARTIFACT_BYTES = 4_764_325
+
 
 # Field paths and nullable types from the 1,016 warm training states. A trailing
 # question mark in a field name means it was absent on some training requests.
@@ -196,6 +199,19 @@ class WorkflowSpecialist:
             with np.load(BytesIO(raw), allow_pickle=False) as data:
                 arrays = {k:data[k] for k in data.files}
         return cls(metadata, arrays)
+
+    @classmethod
+    def from_pretrained(cls, repo_id, *, revision=None, local_files_only=False):
+        """Load the qualified workflow weights through the Hugging Face cache."""
+        from huggingface_hub import hf_hub_download
+
+        path = hf_hub_download(repo_id=repo_id, filename="workflow-specialist.zip",
+                               revision=revision, local_files_only=local_files_only)
+        with open(path, "rb") as archive:
+            raw = archive.read(QUALIFIED_ARTIFACT_BYTES + 1)
+        if len(raw) != QUALIFIED_ARTIFACT_BYTES or sha256(raw).hexdigest() != QUALIFIED_ARTIFACT:
+            raise ValueError("The downloaded workflow weights differ from the qualified artifact")
+        return cls.load(BytesIO(raw))
 
     def _match(self, state, questions):
         if not isinstance(questions, dict) or not questions:

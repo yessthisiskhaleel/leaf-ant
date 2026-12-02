@@ -29,7 +29,7 @@ Run **Package** from `main` with **Publish the checked artifacts to PyPI** selec
 
 ## Distribute the fitted CPU artifact
 
-The Python package includes the reader and server code. The CPU specialist requires its separately built service ZIP, which includes model weights, pinned dependencies, an example, and registered schemas. The local release staging directory has its model card and release archive. Attach the qualified archive to its download page and verify its SHA-256 before linking to it. [CPU setup](WORKFLOW_SERVICE.md)
+The Python package includes the reader and server code. Upload `workflow-specialist.zip`, `schemas.json`, `request.json`, and the model card to the Hugging Face model repository. Using its repository ID, verify first use with `WorkflowSpecialist.from_pretrained(...)` and a repeat load from the cache. The standalone `leaf-ant-workflow-service.zip` bundles the same weights with a minimal runtime and can be attached for offline self-hosting. [CPU setup](WORKFLOW_SERVICE.md)
 
 Record the license for the source and the terms for any redistributed fitted weights before describing either as open source. The native reader pulls its backbone from the upstream model publisher. [Upstream readers](TYPED_API.md#reader-and-device)
 

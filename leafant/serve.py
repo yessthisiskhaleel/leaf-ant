@@ -75,7 +75,10 @@ def create_app(agent=None, checkpoint=None, device="cpu", api_key=None, *, queue
     async def lifespan(app):
         if workflow_specialist is not None:
             from .workflow_specialist import WorkflowSpecialist
-            holder["specialist"] = WorkflowSpecialist.load(workflow_specialist)
+            if isinstance(workflow_specialist, str) and workflow_specialist.startswith("hf://"):
+                holder["specialist"] = WorkflowSpecialist.from_pretrained(workflow_specialist.removeprefix("hf://"))
+            else:
+                holder["specialist"] = WorkflowSpecialist.load(workflow_specialist)
             if specialist_only:
                 holder["agent"] = holder["specialist"]
         if holder["agent"] is None:
@@ -300,7 +303,7 @@ def main(argv=None):
     parser.add_argument("--box-model-dir", help="Enable single-image Box requests with a local Grounding DINO Tiny snapshot or pinned cached model")
     parser.add_argument("--image-decisions", action="store_true",
                         help="Load the pinned cached Qwen3-VL image reader for single-image Choice, Noul and Score questions")
-    parser.add_argument("--workflow-specialist", help="Use a fitted workflow artifact for recognized schemas, optionally with a general reader")
+    parser.add_argument("--workflow-specialist", help="Load workflow weights from a local ZIP or hf://owner/repository")
     parser.add_argument("--device", help="Defaults to CUDA when available for the default reader, CPU for an explicit reader")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

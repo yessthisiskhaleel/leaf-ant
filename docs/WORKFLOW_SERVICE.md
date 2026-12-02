@@ -2,6 +2,24 @@
 
 The standalone Leaf Ant workflow service serves registered questions for customer service, invoice processing, agent traces, and security incidents. Use it as a human-reviewed pilot. Run one question per request to match the measured operating point.
 
+## Load weights from Hugging Face
+
+With the Leaf Ant package installed, pass the repository that hosts the qualified `workflow-specialist.zip`. The first call downloads the weights. Later calls use the Hugging Face cache. Leaf Ant checks the archive against the verified release checksum before loading it.
+
+```python
+from leafant import WorkflowSpecialist
+
+reader = WorkflowSpecialist.from_pretrained("owner/workflow-model")
+```
+
+For the HTTP server, install the `serve` extra and set `LEAFANT_API_KEY` before starting it.
+
+```sh
+leafant-serve --workflow-specialist hf://owner/workflow-model --min-confidence 0.75
+```
+
+`owner/workflow-model` stands for the repository hosting the release. The SDK also accepts `revision` and `local_files_only=True` for an offline load from the existing cache. A Hub-based install uses the Python package runtime. Use the ZIP below for the minimal offline CPU runtime.
+
 ## Start from the bundle
 
 Extract the separately distributed `leaf-ant-workflow-service.zip`. Its files include `workflow-specialist.zip`, `requirements.txt`, `schemas.json`, and `request.json`. From the extracted directory, use a Python 3.13 environment.
