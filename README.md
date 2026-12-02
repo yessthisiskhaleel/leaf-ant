@@ -2,7 +2,7 @@
 
 **A System 1 decision model for coding agents and software workflows.** Send a log, message, or structured record and ask a Choice, Boolean, or Score question. Leaf Ant returns probabilities and a decision your code can use for routing, triage, or review.
 
-Built by **PlutoAI**. [Install](#installation) · [Python quickstart](#quickstart) · [HTTP server](#self-host-the-http-server) · [CPU pilot](#self-host-the-workflow-pilot) · [Benchmarks](#benchmarks) · [Website](https://plutosi.one)
+Built by **PlutoAI**. [Install](#installation) · [Python quickstart](#quickstart) · [HTTP server](#self-host-the-http-server) · [CI routing](#ci-routing-in-shadow-mode) · [CPU pilot](#self-host-the-workflow-pilot) · [Benchmarks](#benchmarks) · [Website](https://plutosi.one)
 
 ## Installation
 
@@ -24,28 +24,37 @@ Developers working from a source checkout can use `python -m pip install .` or `
 
 ## Quickstart
 
-Ask whether a failed check should send the release to review. The example works from a PyPI install.
+Ask a Choice, Boolean, and Score question over the same release record. The example works from a PyPI install.
 
 ```python
 from leafant import load_reader
 
-reader = load_reader()
-result = reader.predict(
-    "Unit tests passed. The payment integration check failed.",
-    {
-        "release_check": {
-            "type": "choice",
-            "instructions": "Should the release proceed?",
-            "criteria": {
-                "proceed": "All required checks passed",
-                "review": "A required check failed or has no result",
-            },
-        }
+state = {
+    "deployment": "checkout",
+    "checks": {"unit_tests": "passed", "payment_integration": "failed"},
+}
+questions = {
+    "release_check": {
+        "type": "choice",
+        "instructions": "Should the release proceed?",
+        "criteria": {
+            "proceed": "All required checks passed",
+            "review": "A required check failed or has no result",
+        },
     },
-)
-answer = result["answers"]["release_check"]
-print(answer["decision"])
-print(answer["probabilities"])
+    "failed_check": {"type": "noul", "instructions": "Did any required check fail?"},
+    "urgency": {
+        "type": "score",
+        "instructions": "How soon should someone investigate?",
+        "criteria": ["Routine follow-up", "Before rollout", "Blocks rollout"],
+    },
+}
+
+reader = load_reader()
+answers = reader.predict(state, questions)["answers"]
+print(answers["release_check"]["decision"], answers["release_check"]["probabilities"])
+print(answers["failed_check"]["noul"])
+print(answers["urgency"]["score"])
 ```
 
 ## Self-host the HTTP server
@@ -67,11 +76,38 @@ curl -sS http://127.0.0.1:8000/v1/systemone \
   --data '{"state":"Unit tests passed. The payment integration check failed.","questions":{"release_check":{"type":"choice","instructions":"Should the release proceed?","criteria":{"proceed":"All required checks passed","review":"A required check failed or has no result"}}}}'
 ```
 
-Read `answers.release_check.decision` for the suggested action and `answers.release_check.probabilities` for the scores of both options. [PowerShell and API details](docs/TYPED_API.md)
+Read `answers.release_check.decision` for the suggested action and `answers.release_check.probabilities` for the distribution.
+
+<details>
+<summary>Windows PowerShell example</summary>
+
+```powershell
+python -m pip install --pre "leafant[serve]"
+$env:LEAFANT_API_KEY = "choose-a-local-key"
+leafant-serve
+```
+
+In a second PowerShell window, set the same key and run the request.
+
+```powershell
+$env:LEAFANT_API_KEY = "choose-a-local-key"
+$body = @{
+    state = "Unit tests passed. The payment integration check failed."
+    questions = @{
+        failed_check = @{ type = "noul"; instructions = "Did any required check fail?" }
+    }
+} | ConvertTo-Json -Depth 6
+Invoke-RestMethod 'http://127.0.0.1:8000/v1/systemone' -Method Post `
+    -ContentType 'application/json' -Headers @{ Authorization = "Bearer $env:LEAFANT_API_KEY" } -Body $body
+```
+
+</details>
 
 For a server used by other machines, configure authentication and TLS at your ingress. Keep the server’s loopback default for local use. `--max-queued` caps the queue, and `--queue-timeout-ms` controls how long a request can wait for the inference worker. Busy requests return HTTP 429. [Server options and errors](docs/TYPED_API.md)
 
-Existing System One clients can reuse the `/v1/systemone` path and the basic typed request. Compare response usage fields and decline handling before changing an existing client’s base URL. [Compatibility notes](docs/TYPED_API.md#moving-a-system-one-client)
+### Using an existing System One client
+
+Leaf Ant accepts the shared `state` and typed `questions` on `POST /v1/systemone`. The native reader supplies token-budget fields in `usage`. The CPU specialist serves registered schemas and returns answers without tokenizer usage. Review your client’s handling of `usage` and HTTP 422 declines before changing its base URL. [API reference and compatibility notes](docs/TYPED_API.md#moving-a-system-one-client)
 
 ## What a decision looks like
 
@@ -79,18 +115,18 @@ An agent inspecting a failed build can ask who should investigate, whether a req
 
 | Question type | Example | Response |
 | --- | --- | --- |
-| Choice | Who should investigate this failure? | A named option and a probability for every option |
-| Boolean (`noul`) | Did a required check fail? | The probability of yes and a Boolean decision |
-| Score | How urgent is this case? | A distribution over ordered levels and a rounded expected score |
+| Choice | Who should investigate this failure? | `choice`, a probability per option, and the selected label in `decision` |
+| Boolean (`noul`) | Did a required check fail? | `noul` is the probability of yes. `decision` is a Boolean when accepted. |
+| Score | How urgent is this case? | `score` is the expected level. The response includes a distribution, a most probable level, and a rounded `decision`. |
 
-Supply the same state once for several questions. A caller can set a confidence floor and send declined answers to review. [CI routing with source references](docs/CI_ROUTING.md)
+Pass text, a JSON object, or an array as `state` and use distinct names in `questions`. Choice criteria can map option IDs to descriptions. For opaque IDs such as `team_17`, set `choice_definitions_only: true` to evaluate the descriptions. Score criteria are an ordered list from the lowest level to the highest. Score levels start at zero. [Question reference](docs/TYPED_API.md#use-the-response)
 
 ### Handle a declined decision
 
 The answer’s `decision` is `None` in Python when it falls below the confidence floor. The probabilities are still available for logging. Keep the model’s suggestion separate from the workflow action.
 
 ```python
-result = reader.predict(request["state"], request["questions"], min_confidence=0.8)
+result = reader.predict(state, questions, min_confidence=0.8)
 decision = result["answers"]["release_check"]["decision"]
 next_step = decision if decision is not None else "review"
 ```
@@ -101,15 +137,29 @@ On HTTP, a confidence decline returns 422 with the answers in `detail.answers`. 
 | --- | --- |
 | 200 | Read the typed decision for each question. |
 | 401 | Use the server’s bearer key. |
+| 413 | Reduce the request size, number of questions, or number of options. |
 | 422 with `model declined a decision` | Review the declined question and retain the available answers for inspection. |
 | 422 with `max_tokens_exceeded` | Reduce the state or the total question input. |
 | 429 | Retry with backoff or send the case to review. |
 
-Try a CI fixture from the repository root. With only an exit code as evidence, it returns `human_review` and the reason `exit_status_only`. The fixture runs without loading a model.
+## CI routing in shadow mode
+
+Use Leaf Ant to suggest `component_maintainer`, `build_infrastructure`, or `human_review` for a failed CI job. Your current workflow keeps assigning the failure. A trusted connector supplies the repository, commit, run, and when available the job and attempt. Evidence packets carry the same execution identity, a source URL, an excerpt, and its SHA-256. The client checks the packet’s execution identity against the requested run and verifies the excerpt’s digest before asking the model.
+
+Try the included fixture from the repository root. An exit code alone returns `human_review` with reason `exit_status_only`. The fixture runs without loading a model.
 
 ```sh
 python scripts/shadow_ci_route.py examples/ci-exit-status.json
 ```
+
+To try a public GitHub Actions job, replace the repository and job ID with your case. Start the HTTP server and set the same `LEAFANT_API_KEY` in the client environment.
+
+```sh
+python scripts/github_ci_input.py python/cpython 141864770234 --failure-annotations > ci-input.json
+python scripts/shadow_ci_route.py ci-input.json
+```
+
+The client sends unclear, missing, or declined evidence to review and returns the source reference with its suggestion. For a pilot, compare both routes against the eventual human-confirmed owner, grouping reruns of the same incident. [CI connector guide](docs/CI_ROUTING.md)
 
 ## Choose a reader
 
@@ -123,25 +173,92 @@ The general text reader answered 286 of 350 English and 273 of 350 German MASSIV
 
 The optional image reader answers typed questions about a referenced image. A separate detector returns the location of a described object. A CPU checklist can score whether a summary contains each fact supplied by the caller. [Image reader](leafant/image_decisions.py) · [Box detector](leafant/box_reader.py) · [Summary checklist](leafant/fact_checklist.py)
 
+### Long logs and documents
+
+The text reader budgets **32,000 tokens for the state and any one question**, and **64,000 across the whole request**. The request budget counts shared state once. When the server returns `max_tokens_exceeded`, check `largest_pair_tokens` and `request_tokens` to see which limit the request hit. The server declines oversized inputs. Accuracy also depends on whether the reader can use the decisive evidence. [Long-context results below](#long-context-accuracy-and-latency)
+
 ## Self-host the workflow pilot
 
-The separately distributed **CPU workflow service bundle** includes the fitted weights, supported schemas, dependency pins, and a sample request. Run it locally to shadow one decision per request while your current workflow handles the actual case. The source checkout includes the API implementation. [CPU service setup](docs/WORKFLOW_SERVICE.md)
+The separately distributed **CPU workflow service bundle** includes the fitted weights, supported schemas, dependency pins, and a sample request. The specialist covers **agent traces, customer service, invoice processing, and security incidents**. Run one registered question per request while your current workflow handles the actual case. [CPU service setup](docs/WORKFLOW_SERVICE.md)
 
-After installing the bundle’s pinned requirements, start it in the extracted directory.
+Use Python 3.13 in the extracted directory and set `LEAFANT_API_KEY` before starting the server. Once dependencies are installed, the bundle runs offline.
 
 ```sh
+python -m pip install -r requirements.txt
 python -m leafant.serve --workflow-specialist workflow-specialist.zip --min-confidence 0.75 --max-queued 8 --queue-timeout-ms 1000
 ```
 
-The bundle’s `schemas.json` defines the four accepted state shapes and their exact questions. Use the included example to verify service startup. For a support pilot, submit incoming tickets, capture independent human labels, and report both the share Leaf Ant answered and mistakes among those answers. [Pilot setup and evaluation](docs/WORKFLOW_SERVICE.md#review-a-real-workflow)
+Check `GET /health` for `workflow_specialist_enabled`. Use `request.json` to build the first request. Keep one question and copy its original key, wording, and criteria from `schemas.json`. For a support pilot, submit consecutive tickets, capture independent human labels, and report both the share Leaf Ant answered and mistakes among those answers. Include declined and unsupported cases in the volume. [Pilot setup and evaluation](docs/WORKFLOW_SERVICE.md#review-a-real-workflow)
+
+If you already have a Hugging Face repository with the qualified weights archive, point the server at it with `--workflow-specialist hf://owner/workflow-model`. In Python, use `WorkflowSpecialist.from_pretrained("owner/workflow-model")`. Replace the example repository ID with yours. The loader verifies the published archive checksum and reuses the local cache. [Hub loading and offline use](docs/WORKFLOW_SERVICE.md#load-weights-from-hugging-face)
 
 ## Benchmarks
 
-The experimental text reader scored **72.01%** across 13 S1Bench tasks, ahead of Laya Vega at **46.81%** and behind archived Jev 1.13 at **76.10%**. The right panel compares Leaf Ant and Vega at the same number of answers within each task. [Full benchmark guide](docs/BENCHMARKS.md#s1bench)
+### S1Bench
 
-For the CPU pilot, confidence determines how often Leaf Ant answers. It answered **342 of 2,000 archived workflow questions** at the selected floor and got **6 of those answers wrong**. Live qualification still requires representative, independently reviewed cases. [Accuracy by workflow](docs/BENCHMARKS.md#typed-workflows) · [Pilot threshold curve](docs/BENCHMARKS.md#pilot-accuracy-and-coverage) · [Long-context accuracy and latency](docs/BENCHMARKS.md#long-context)
+The experimental text reader scored **72.01%** across 13 tasks, ahead of Laya Vega at **46.81%** and behind archived Jev 1.13 at **76.10%**. Each task has equal weight in the average. In the right panel, each model chose which questions it would answer, with the same answer count within each task. Leaf Ant made **385 errors** and Vega made **929**, each out of **1,941 answers**. [Benchmark protocol](docs/BENCHMARKS.md#s1bench)
+
+![S1Bench aggregate accuracy and error counts at matched coverage.](assets/s1bench.png)
+
+Leaf Ant led Vega on 11 of 13 tasks. Vega led on Civil Comments and SummEval relevance. Jev led Leaf Ant on 10 of 13 tasks.
+
+<details>
+<summary>Accuracy on all 13 S1Bench tasks</summary>
+
+![Accuracy by S1Bench task for Leaf Ant, archived Jev 1.13, and Laya Vega.](assets/s1bench-tasks.png)
+
+</details>
+
+### Typed workflow accuracy
+
+The CPU specialist scored **73.90%** across 2,000 archived workflow questions. Archived Jev 1.13 scored **73.80%** and Laya’s typed specialist scored **76.55%**. The paired 95% interval for Leaf Ant’s difference against Jev spans **−2.45 to +2.60 percentage points**. The benchmark scores every question and uses the most probable level for ordinal answers. [Per-workflow comparison and paired intervals](docs/BENCHMARKS.md#typed-workflows)
 
 ![Accuracy for Leaf Ant, archived Jev, and Laya across four typed workflows.](assets/workflow-benchmarks.png)
+
+### Pilot accuracy and coverage
+
+At the **0.75** confidence floor, the CPU pilot answered **342 of 2,000 questions (17.1%)** and got **6 of those answers wrong**. The pilot scores the rounded decision returned for each accepted ordinal question. The curve shows how coverage changes at other thresholds. Live qualification still requires representative, independently reviewed cases. [Threshold methodology](docs/BENCHMARKS.md#pilot-accuracy-and-coverage)
+
+![Accuracy among answered questions at each measured CPU pilot confidence threshold.](assets/workflow-pilot-coverage.png)
+
+### Long-context accuracy and latency
+
+In development tests, the text reader answered **18 of 36** long cases correctly and **3 of 5** questions correctly on the full 64,000-token request. It answered both versions correctly in **3 of 18** cases where an edit changed a decisive fact. The table reports whole-request latency on an NVIDIA T4. [Long-context protocol](docs/BENCHMARKS.md#long-context)
+
+![Long-context accuracy and HTTP response time by test fixture.](assets/long-context.png)
+
+In a separate cache experiment on an NVIDIA T4, reusing the unchanged text of a **31,000-token log** reduced response time after an edit from **16.20 s to 0.60 s**. The reader returned the old status in both modes. [Cache test conditions](docs/BENCHMARKS.md#speed-after-editing-a-long-log)
+
+<details>
+<summary>Cache speed at 8,192 and 31,000 tokens</summary>
+
+![Response time after a log edit with and without reuse of unchanged text.](assets/long-context-cache.png)
+
+</details>
+
+## How the readers work
+
+The default text reader scores the allowed answer codes for each question and returns their probabilities. The CPU specialist uses fitted models for its four registered schemas. The separate experimental Flash encoder conditions option representations on the state and question, then compares those representations across the option set. [Architecture and reader details](docs/FLASH_ARCHITECTURE.md) · [Upstream text reader and device options](docs/TYPED_API.md#reader-and-device)
+
+<details>
+<summary>Run the source tests or build a package</summary>
+
+From the repository root, install the test dependencies and run the local suite.
+
+```sh
+python -m pip install -e ".[cloud,serve]" httpx
+python -m pytest -q
+```
+
+To build the wheel and source archive, install `build` and `twine` and run the package checks.
+
+```sh
+python -m pip install build twine
+python -m build
+python -m twine check --strict dist/*
+```
+
+</details>
 
 ## Project documentation
 
