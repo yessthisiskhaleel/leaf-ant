@@ -2,23 +2,23 @@
 
 Leaf Ant is a System 1 decision model for coding agents and software workflows. The open-weight CPU checkpoint handles registered questions for customer support, invoice processing, agent traces, and security alert triage. The SDK also supports a separate general text reader.
 
-[Try the demo](https://huggingface.co/spaces/plutosione/leaf-ant-demo) · [Model card and weights](https://huggingface.co/plutosione/leaf-ant) · [PyPI](https://pypi.org/project/leafant/0.2.0a1/) · [PlutoAI](https://plutosi.one)
+[Try the demo](https://huggingface.co/spaces/plutosione/leaf-ant-demo) · [Model card and weights](https://huggingface.co/plutosione/leaf-ant) · [PyPI](https://pypi.org/project/leafant/) · [PlutoAI](https://plutosi.one)
 
 ## Installation
 
 Use Python 3.10 or later. Pin the preview version used in these examples.
 
 ```sh
-python -m pip install "leafant==0.2.0a1"
+python -m pip install "leafant==0.2.0a2"
 ```
 
 Install the HTTP extra for the self-hosted server.
 
 ```sh
-python -m pip install "leafant[serve]==0.2.0a1"
+python -m pip install "leafant[serve]==0.2.0a2"
 ```
 
-The Python package installs dependencies for both readers. The CPU checkpoint is 4.76 MB and downloads on first use. For a CPU-only install with NumPy, FastAPI, and Uvicorn, use the standalone deployment bundle. [CPU workflow setup](docs/WORKFLOW_SERVICE.md)
+The base package installs NumPy and the Hugging Face Hub client. The `serve` extra adds the HTTP runtime. The 4.76 MB CPU checkpoint downloads on first use. [CPU workflow setup](docs/WORKFLOW_SERVICE.md)
 
 Developers working from a source checkout can use `python -m pip install .` or `python -m pip install ".[serve]"`. [Development guide](docs/DEVELOPMENT.md)
 
@@ -44,7 +44,7 @@ print(answer["decision"], answer["probabilities"])
 <details>
 <summary>General text and JSON reader</summary>
 
-Use `load_reader()` for questions outside the registered CPU workflows. On first use, it downloads the pinned upstream 4B reader. [Reader and device options](docs/TYPED_API.md#reader-and-device)
+Install `leafant[text]` to use `load_reader()` for questions outside the registered CPU workflows. On first use, it downloads the pinned upstream 4B reader. [Reader and device options](docs/TYPED_API.md#reader-and-device)
 
 ```python
 from leafant import load_reader
@@ -99,7 +99,7 @@ From the PyPI install, use `leafant-serve --workflow-specialist hf://plutosione/
 This example serves the general text reader. The server listens on `127.0.0.1:8000` and is ready when `GET /health` reports `ready: true`. For the published CPU checkpoint, see [Workflow pilot](#self-host-the-workflow-pilot).
 
 ```sh
-python -m pip install "leafant[serve]==0.2.0a1"
+python -m pip install "leafant[text,serve]==0.2.0a2"
 export LEAFANT_API_KEY="choose-a-local-key"
 leafant-serve
 ```
@@ -119,7 +119,7 @@ Read `answers.release_check.decision` for the suggested action and `answers.rele
 <summary>Windows PowerShell example</summary>
 
 ```powershell
-python -m pip install "leafant[serve]==0.2.0a1"
+python -m pip install "leafant[text,serve]==0.2.0a2"
 $env:LEAFANT_API_KEY = "choose-a-local-key"
 leafant-serve
 ```

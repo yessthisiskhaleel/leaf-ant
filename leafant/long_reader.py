@@ -18,7 +18,12 @@ PREFILL_BLOCK_SIZE = 512
 
 def load_reader(device=None):
     """Load the pinned default text reader for typed decisions."""
-    return LongReader.load_pretrained(DEFAULT_TEXT_READER, default_device() if device is None else device)
+    try:
+        return LongReader.load_pretrained(DEFAULT_TEXT_READER, default_device() if device is None else device)
+    except ModuleNotFoundError as error:
+        if error.name in {"transformers", "safetensors", "sentencepiece"}:
+            raise ImportError('Install the text extra with pip install "leafant[text]".') from error
+        raise
 
 
 def attention_projections(backbone):

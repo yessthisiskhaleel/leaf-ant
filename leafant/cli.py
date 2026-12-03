@@ -133,7 +133,12 @@ def main(argv=None):
     p.set_defaults(fn=cmd_train)
 
     args = ap.parse_args(argv)
-    return args.fn(args)
+    try:
+        return args.fn(args)
+    except ModuleNotFoundError as error:
+        if error.name in {"torch", "transformers", "safetensors", "sentencepiece"}:
+            ap.error('Install the text extra with pip install "leafant[text]".')
+        raise
 
 
 if __name__ == "__main__":

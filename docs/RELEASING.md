@@ -1,6 +1,6 @@
 # Release Leaf Ant
 
-The first public preview is **0.2.0a1**. Install it with `python -m pip install --pre leafant` or `python -m pip install --pre "leafant[serve]"` for the HTTP server. Update the package version before uploading a new release. [Current PyPI release](https://pypi.org/project/leafant/0.2.0a1/)
+The base package supports the fitted workflow checkpoint. Use the `serve` extra for HTTP or the `text` extra for the general reader. Update `pyproject.toml` and `leafant.__version__` together before a release. [PyPI releases](https://pypi.org/project/leafant/)
 
 ## Build and check the distribution
 
@@ -12,7 +12,7 @@ python -m build
 python -m twine check --strict dist/*
 ```
 
-Install the wheel in a second environment without the checkout on its Python path. Run `python -c "from leafant import load_reader; print(load_reader.__name__)"` and `leafant-serve --help`. Confirm the package versions and tagged source agree. The Python and HTTP quickstarts download the same pinned text reader. Run a first-download decision and a restart from the cached weights on the target host.
+Install the wheel with its `serve` extra in a clean environment. Run `pip check`, import `WorkflowSpecialist`, and run `leafant-serve --help`. Check that neither PyTorch nor Transformers was installed. Run a decision against the qualified weights. Test the general reader separately with `text,serve`.
 
 ## Publish to PyPI
 
@@ -25,7 +25,7 @@ The [Package workflow](../.github/workflows/package.yml) runs the CPU test suite
 | Workflow | `package.yml` |
 | Environment | `pypi` |
 
-Run **Package** from `main` with **Publish the checked artifacts to PyPI** selected when the release is ready. The workflow builds and smoke-tests the same artifact it uploads. From a fresh environment run the indexed install and confirm that it resolves the intended version.
+Push a `v` tag matching the package version, for example `v0.2.0a2`, or run **Package** from `main` with **Publish the checked artifacts to PyPI** selected. The same workflow builds, smoke-tests, and publishes the wheel. From a fresh environment run the indexed install and confirm that it resolves the intended version.
 
 ## Distribute the fitted CPU artifact
 

@@ -1,12 +1,12 @@
 [project]
 name = "leafant"
-version = "0.2.0a1"
+version = "0.2.0a2"
 description = "Leaf Ant by PlutoAI - typed decisions for agents and software workflows"
 readme = "docs/PACKAGE.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.26", "torch>=2.6", "transformers>=4.57,<5", "huggingface-hub>=0.34", "safetensors", "sentencepiece"]
+dependencies = ["numpy>=1.26", "huggingface-hub>=0.34"]
 
 [project.urls]
 Publisher = "https://plutosi.one"
@@ -19,11 +19,12 @@ leafant = "leafant.cli:main"
 leafant-serve = "leafant.serve:main"
 
 [project.optional-dependencies]
-hf = ["transformers>=4.48,<5", "safetensors", "sentencepiece"]
-vision = ["transformers>=4.57,<5", "safetensors", "Pillow>=10", "torchvision"]
-cloud = ["transformers>=4.48,<5", "safetensors", "sentencepiece", "datasets>=4,<5", "pyyaml", "pytest"]
+text = ["torch>=2.6", "transformers>=4.57,<5", "safetensors", "sentencepiece"]
+hf = ["leafant[text]"]
+vision = ["leafant[text]", "Pillow>=10", "torchvision"]
+cloud = ["leafant[text]", "datasets>=4,<5", "pyyaml", "pytest"]
 serve = ["fastapi>=0.110", "uvicorn>=0.27"]
-evals = ["scikit-learn"]
+evals = ["leafant[text]", "scikit-learn"]
 
 [build-system]
 requires = ["setuptools>=77"]

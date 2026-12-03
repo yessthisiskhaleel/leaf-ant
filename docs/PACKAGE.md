@@ -16,9 +16,9 @@ question = {"category": body["questions"]["category"]}
 print(reader.predict(body["state"], question)["answers"]["category"])
 ```
 
-The 4.76 MB checkpoint covers customer support, invoices, agent traces, and security alert triage. Use the standalone CPU bundle for an install with NumPy, FastAPI, and Uvicorn. Use `load_reader()` to load the separate upstream model for general text and JSON questions. [Model card and weights](https://huggingface.co/plutosione/leaf-ant)
+The base install uses NumPy and the Hugging Face Hub client to load the 4.76 MB checkpoint for customer support, invoices, agent traces, and security alert triage. Install `leafant[text]` to use `load_reader()` for general text and JSON questions. [Model card and weights](https://huggingface.co/plutosione/leaf-ant)
 
-Install the HTTP extra to run `leafant-serve`. Use the fitted CPU specialist for human-reviewed pilots on the registered workflows.
+For HTTP serving, install `leafant[serve]` and start `leafant-serve --workflow-specialist hf://plutosione/leaf-ant`. The general reader’s server uses `leafant[text,serve]`.
 
 Leaf Ant source code is licensed under Apache 2.0. The upstream model weights retain their publisher’s terms. [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0)
 

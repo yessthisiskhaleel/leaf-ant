@@ -7,7 +7,7 @@ The standalone Leaf Ant workflow service serves registered questions for custome
 Use the published Leaf Ant preview and load the qualified checkpoint. The first call downloads and verifies the weights. Later calls use the Hugging Face cache. [Model card](https://huggingface.co/plutosione/leaf-ant)
 
 ```sh
-python -m pip install "leafant==0.2.0a1"
+python -m pip install "leafant==0.2.0a2"
 ```
 
 ```python
@@ -19,7 +19,7 @@ reader = WorkflowSpecialist.from_pretrained("plutosione/leaf-ant")
 For the HTTP server, install the `serve` extra and set `LEAFANT_API_KEY` before starting it.
 
 ```sh
-python -m pip install "leafant[serve]==0.2.0a1"
+python -m pip install "leafant[serve]==0.2.0a2"
 leafant-serve --workflow-specialist hf://plutosione/leaf-ant --min-confidence 0.75
 ```
 

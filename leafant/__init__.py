@@ -22,7 +22,12 @@ _PUBLIC_MODULES = {
 def __getattr__(name):
     if name not in _PUBLIC_MODULES:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    value = getattr(import_module("." + _PUBLIC_MODULES[name], __name__), name)
+    try:
+        value = getattr(import_module("." + _PUBLIC_MODULES[name], __name__), name)
+    except ModuleNotFoundError as error:
+        if error.name in {"torch", "transformers", "safetensors", "sentencepiece"}:
+            raise ImportError('Install the text extra with pip install "leafant[text]".') from error
+        raise
     globals()[name] = value
     return value
 
@@ -31,7 +36,7 @@ def __dir__():
     return sorted(set(globals()) | set(_PUBLIC_MODULES))
 
 
-__version__ = "0.2.0a1"
+__version__ = "0.2.0a2"
 MODEL_NAME = "Leaf Ant Flash"
 PUBLISHER = "PlutoAI"
 PUBLISHER_URL = "https://plutosi.one"

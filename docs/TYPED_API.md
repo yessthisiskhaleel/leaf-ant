@@ -4,7 +4,9 @@ A request contains a shared `state` and a `questions` object. The caller defines
 
 ## Start the server
 
-Install the server with `python -m pip install --pre "leafant[serve]"`. Set an API key in the server and client environments. In Bash or Zsh, run `export LEAFANT_API_KEY="choose-a-local-key"`. In Windows PowerShell, run the following.
+For the general text reader, install `python -m pip install --pre "leafant[text,serve]"`. For the fitted CPU checkpoint, install `leafant[serve]` and pass `--workflow-specialist` when starting the server. [CPU service guide](WORKFLOW_SERVICE.md)
+
+Set an API key in the server and client environments. In Bash or Zsh, run `export LEAFANT_API_KEY="choose-a-local-key"`. In Windows PowerShell, run the following.
 
 ```powershell
 $env:LEAFANT_API_KEY = "choose-a-local-key"

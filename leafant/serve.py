@@ -284,6 +284,7 @@ def create_app(agent=None, checkpoint=None, device="cpu", api_key=None, *, queue
 
 
 def main(argv=None):
+    from importlib.util import find_spec
     from .reader_limits import DEFAULT_TEXT_READER, PRETRAINED_READERS, default_device
     parser = argparse.ArgumentParser(description=__doc__)
     checkpoint = parser.add_mutually_exclusive_group()
@@ -312,7 +313,16 @@ def main(argv=None):
     parser.add_argument("--min-confidence", type=float, help="Minimum answer probability for every request")
     parser.add_argument("--max-abstain-probability", type=float, help="Maximum abstention probability for every request")
     args = parser.parse_args(argv)
-    if not any((args.checkpoint, args.long_reader_adapter, args.pretrained_reader, args.workflow_specialist)):
+    if any(find_spec(module) is None for module in ("fastapi", "uvicorn")):
+        parser.error('Install the server with pip install "leafant[serve]".')
+    default_reader = not any((args.checkpoint, args.long_reader_adapter, args.pretrained_reader, args.workflow_specialist))
+    if args.image_decisions or args.box_model_dir is not None:
+        if any(find_spec(module) is None for module in ("torch", "transformers", "PIL", "torchvision")):
+            parser.error('Install image serving with pip install "leafant[vision,serve]".')
+    elif default_reader or any((args.checkpoint, args.long_reader_adapter, args.pretrained_reader)):
+        if any(find_spec(module) is None for module in ("torch", "transformers")):
+            parser.error('Use --workflow-specialist for CPU inference or install the general reader with pip install "leafant[text,serve]".')
+    if default_reader:
         args.pretrained_reader = DEFAULT_TEXT_READER
         if args.device is None:
             args.device = default_device()
