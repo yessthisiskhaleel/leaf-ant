@@ -1,6 +1,6 @@
 # Leaf Ant
 
-Leaf Ant returns Choice, Boolean, and Score decisions with probabilities. Load the fitted CPU checkpoint from Hugging Face for registered workflow questions.
+Leaf Ant is a System 1 decision model. It returns Choice, Boolean, and Score decisions with probabilities. Load the fitted CPU checkpoint from Hugging Face for registered workflow questions.
 
 ```python
 import json

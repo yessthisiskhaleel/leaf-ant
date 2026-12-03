@@ -1,6 +1,6 @@
 # Leaf Ant
 
-Leaf Ant returns typed decisions for coding agents and software workflows. The open-weight CPU checkpoint handles registered questions for customer support, invoice processing, agent traces, and security alert triage. The SDK also supports a separate general text reader.
+Leaf Ant is a System 1 decision model for coding agents and software workflows. The open-weight CPU checkpoint handles registered questions for customer support, invoice processing, agent traces, and security alert triage. The SDK also supports a separate general text reader.
 
 [Try the demo](https://huggingface.co/spaces/plutosione/leaf-ant-demo) · [Model card and weights](https://huggingface.co/plutosione/leaf-ant) · [PyPI](https://pypi.org/project/leafant/0.2.0a1/) · [PlutoAI](https://plutosi.one)
 
