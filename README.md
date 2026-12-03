@@ -1,4 +1,4 @@
-# Leaf Ant Flash
+# Leaf Ant
 
 **A System 1 decision model for coding agents and software workflows.** Send a log, message, or structured record and ask a Choice, Boolean, or Score question. Leaf Ant returns probabilities and a decision your code can use for routing, triage, or review.
 
@@ -6,7 +6,7 @@ Built by **PlutoAI**. [Install](#installation) · [Python quickstart](#quickstar
 
 ## Installation
 
-Install Leaf Ant Flash from PyPI to run typed decisions locally. Use Python 3.10 or later in a virtual environment and pass `--pre` to select the current `0.2.0a1` release. [PyPI release](https://pypi.org/project/leafant/0.2.0a1/)
+Install Leaf Ant from PyPI to run typed decisions locally. Use Python 3.10 or later in a virtual environment and pass `--pre` to select the current `0.2.0a1` release. [PyPI release](https://pypi.org/project/leafant/0.2.0a1/)
 
 ```sh
 python -m pip install --pre leafant
