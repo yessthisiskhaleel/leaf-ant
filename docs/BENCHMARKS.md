@@ -1,4 +1,4 @@
-# Leaf Ant Flash benchmarks
+# Leaf Ant benchmarks
 
 Leaf Ant has two measured configurations. The native 4B reader answers general text and JSON questions. The CPU specialist answers registered questions across four workflows. The charts identify the reader and test used for each measurement.
 

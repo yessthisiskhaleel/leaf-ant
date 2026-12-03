@@ -3,9 +3,9 @@ name: Package
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/package.yml', 'LICENSE', 'NOTICE', 'MANIFEST.in', 'README.md', 'assets/**', 'docs/**', 'examples/**', 'leafant/**', 'pyproject.toml']
+    paths: ['.github/workflows/package.yml', 'LICENSE', 'NOTICE', 'MANIFEST.in', 'README.md', 'assets/**', 'colab/**', 'docs/**', 'examples/**', 'leafant/**', 'scripts/**', 'tests/**', 'pyproject.toml']
   pull_request:
-    paths: ['.github/workflows/package.yml', 'LICENSE', 'NOTICE', 'MANIFEST.in', 'README.md', 'assets/**', 'docs/**', 'examples/**', 'leafant/**', 'pyproject.toml']
+    paths: ['.github/workflows/package.yml', 'LICENSE', 'NOTICE', 'MANIFEST.in', 'README.md', 'assets/**', 'colab/**', 'docs/**', 'examples/**', 'leafant/**', 'scripts/**', 'tests/**', 'pyproject.toml']
   workflow_dispatch:
     inputs:
       publish:
@@ -17,6 +17,17 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'torch>=2.6' --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e '.[cloud,serve]' httpx
+      - run: python -m pytest -q
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -41,7 +52,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: build
+    needs: [test, build]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
     runs-on: ubuntu-latest
     environment: pypi

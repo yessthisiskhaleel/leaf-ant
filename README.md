@@ -1,30 +1,50 @@
 # Leaf Ant
 
-**A System 1 decision model for coding agents and software workflows.** Send a log, message, or structured record and ask a Choice, Boolean, or Score question. Leaf Ant returns probabilities and a decision your code can use for routing, triage, or review.
+Leaf Ant returns typed decisions for coding agents and software workflows. The open-weight CPU checkpoint handles registered questions for customer support, invoice processing, agent traces, and security alert triage. The SDK also supports a separate general text reader.
 
-Built by **PlutoAI**. [Install](#installation) · [Python quickstart](#quickstart) · [HTTP server](#self-host-the-http-server) · [CI routing](#ci-routing-in-shadow-mode) · [CPU pilot](#self-host-the-workflow-pilot) · [Benchmarks](#benchmarks) · [Website](https://plutosi.one)
+[Try the demo](https://huggingface.co/spaces/plutosione/leaf-ant-demo) · [Model card and weights](https://huggingface.co/plutosione/leaf-ant) · [PyPI](https://pypi.org/project/leafant/0.2.0a1/) · [PlutoAI](https://plutosi.one)
 
 ## Installation
 
-Install Leaf Ant from PyPI to run typed decisions locally. Use Python 3.10 or later in a virtual environment and pass `--pre` to select the current `0.2.0a1` release. [PyPI release](https://pypi.org/project/leafant/0.2.0a1/)
+Use Python 3.10 or later. Pin the preview version used in these examples.
 
 ```sh
-python -m pip install --pre leafant
+python -m pip install "leafant==0.2.0a1"
 ```
 
 Install the HTTP extra for the self-hosted server.
 
 ```sh
-python -m pip install --pre "leafant[serve]"
+python -m pip install "leafant[serve]==0.2.0a1"
 ```
 
-The install provides the Python code and runtime dependencies. The default text reader downloads its weights on first use and reuses the local Hugging Face cache. The fitted CPU specialist uses a separate weights archive. [Reader and device options](docs/TYPED_API.md#reader-and-device) · [CPU workflow setup](docs/WORKFLOW_SERVICE.md)
+The Python package installs dependencies for both readers. The CPU checkpoint is 4.76 MB and downloads on first use. For a CPU-only install with NumPy, FastAPI, and Uvicorn, use the standalone deployment bundle. [CPU workflow setup](docs/WORKFLOW_SERVICE.md)
 
 Developers working from a source checkout can use `python -m pip install .` or `python -m pip install ".[serve]"`. [Development guide](docs/DEVELOPMENT.md)
 
 ## Quickstart
 
-Ask a Choice, Boolean, and Score question over the same release record. The example works from a PyPI install.
+Run the published checkpoint against the customer support example. It ranks billing first at 37.5% and returns `None` at the 0.75 confidence floor.
+
+```python
+import json
+from pathlib import Path
+
+from huggingface_hub import hf_hub_download
+from leafant import WorkflowSpecialist
+
+repo = "plutosione/leaf-ant"
+reader = WorkflowSpecialist.from_pretrained(repo)
+body = json.loads(Path(hf_hub_download(repo, "request.json")).read_bytes())
+question = {"category": body["questions"]["category"]}
+answer = reader.predict(body["state"], question, min_confidence=0.75)["answers"]["category"]
+print(answer["decision"], answer["probabilities"])
+```
+
+<details>
+<summary>General text and JSON reader</summary>
+
+Use `load_reader()` for questions outside the registered CPU workflows. On first use, it downloads the pinned upstream 4B reader. [Reader and device options](docs/TYPED_API.md#reader-and-device)
 
 ```python
 from leafant import load_reader
@@ -57,12 +77,29 @@ print(answers["failed_check"]["noul"])
 print(answers["urgency"]["score"])
 ```
 
-## Self-host the HTTP server
+</details>
 
-Install the HTTP extra and set a local API key. The server listens on `127.0.0.1:8000` and serves requests once `GET /health` reports `ready: true`.
+## Self-host the workflow pilot
+
+The **CPU workflow service bundle** includes the fitted weights, schemas, dependency pins, and a sample request. Run one registered question per request during a human-reviewed pilot. [Standalone CPU bundle](https://huggingface.co/plutosione/leaf-ant/resolve/main/deployment/leaf-ant-workflow-service.zip) · [CPU service setup](docs/WORKFLOW_SERVICE.md)
+
+Use Python 3.13 in the extracted directory and set `LEAFANT_API_KEY` before starting the server. Once dependencies are installed, the bundle runs offline.
 
 ```sh
-python -m pip install --pre "leafant[serve]"
+python -m pip install -r requirements.txt
+python -m leafant.serve --workflow-specialist workflow-specialist.zip --min-confidence 0.75 --max-queued 8 --queue-timeout-ms 1000
+```
+
+Check `GET /health` for `workflow_specialist_enabled`. Use `request.json` to build the first request. Keep one question and copy its original key, wording, and criteria from `schemas.json`. For a support pilot, submit consecutive tickets, capture independent human labels, and report both the share Leaf Ant answered and mistakes among those answers. Include declined and unsupported cases in the volume. [Pilot setup and evaluation](docs/WORKFLOW_SERVICE.md#review-a-real-workflow)
+
+From the PyPI install, use `leafant-serve --workflow-specialist hf://plutosione/leaf-ant --min-confidence 0.75`. The loader verifies the published checkpoint checksum. The model repository also includes CPU training scripts for fitting the registered workflows with your own labeled data. [Hub loading and offline use](docs/WORKFLOW_SERVICE.md#load-weights-from-hugging-face) · [Training guide](https://huggingface.co/plutosione/leaf-ant/blob/main/training/README.md)
+
+## Self-host the HTTP server
+
+This example serves the general text reader. The server listens on `127.0.0.1:8000` and is ready when `GET /health` reports `ready: true`. For the published CPU checkpoint, see [Workflow pilot](#self-host-the-workflow-pilot).
+
+```sh
+python -m pip install "leafant[serve]==0.2.0a1"
 export LEAFANT_API_KEY="choose-a-local-key"
 leafant-serve
 ```
@@ -82,7 +119,7 @@ Read `answers.release_check.decision` for the suggested action and `answers.rele
 <summary>Windows PowerShell example</summary>
 
 ```powershell
-python -m pip install --pre "leafant[serve]"
+python -m pip install "leafant[serve]==0.2.0a1"
 $env:LEAFANT_API_KEY = "choose-a-local-key"
 leafant-serve
 ```
@@ -166,7 +203,7 @@ The client sends unclear, missing, or declined evidence to review and returns th
 | Reader | Use it for | Status |
 | --- | --- | --- |
 | **CPU workflow specialist** | Registered questions for agent traces, customer service, invoices, and security incidents | Self-hostable, human-reviewed pilot |
-| **General text reader** | General text and JSON questions, including long logs and documents | Python and HTTP. Up to 32,000 tokens for state plus one question and 64,000 per request |
+| **General text reader** | General text and JSON questions, including long logs and documents | Preview in Python and HTTP. Up to 32,000 tokens for state plus one question and 64,000 per request |
 | **Optional visual reader** | Typed questions about a referenced PNG or JPEG | Experimental and requires separate model files |
 
 The general text reader answered 286 of 350 English and 273 of 350 German MASSIVE intent questions correctly. Those measurements cover two locales on one task. [Multilingual evidence](docs/BENCHMARKS.md#multilingual-text)
@@ -176,21 +213,6 @@ The optional image reader answers typed questions about a referenced image. A se
 ### Long logs and documents
 
 The text reader budgets **32,000 tokens for the state and any one question**, and **64,000 across the whole request**. The request budget counts shared state once. When the server returns `max_tokens_exceeded`, check `largest_pair_tokens` and `request_tokens` to see which limit the request hit. The server declines oversized inputs. Accuracy also depends on whether the reader can use the decisive evidence. [Long-context results below](#long-context-accuracy-and-latency)
-
-## Self-host the workflow pilot
-
-The separately distributed **CPU workflow service bundle** includes the fitted weights, supported schemas, dependency pins, and a sample request. The specialist covers **agent traces, customer service, invoice processing, and security incidents**. Run one registered question per request while your current workflow handles the actual case. [CPU service setup](docs/WORKFLOW_SERVICE.md)
-
-Use Python 3.13 in the extracted directory and set `LEAFANT_API_KEY` before starting the server. Once dependencies are installed, the bundle runs offline.
-
-```sh
-python -m pip install -r requirements.txt
-python -m leafant.serve --workflow-specialist workflow-specialist.zip --min-confidence 0.75 --max-queued 8 --queue-timeout-ms 1000
-```
-
-Check `GET /health` for `workflow_specialist_enabled`. Use `request.json` to build the first request. Keep one question and copy its original key, wording, and criteria from `schemas.json`. For a support pilot, submit consecutive tickets, capture independent human labels, and report both the share Leaf Ant answered and mistakes among those answers. Include declined and unsupported cases in the volume. [Pilot setup and evaluation](docs/WORKFLOW_SERVICE.md#review-a-real-workflow)
-
-If you already have a Hugging Face repository with the qualified weights archive, point the server at it with `--workflow-specialist hf://owner/workflow-model`. In Python, use `WorkflowSpecialist.from_pretrained("owner/workflow-model")`. Replace the example repository ID with yours. The loader verifies the published archive checksum and reuses the local cache. [Hub loading and offline use](docs/WORKFLOW_SERVICE.md#load-weights-from-hugging-face)
 
 ## Benchmarks
 

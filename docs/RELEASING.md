@@ -16,7 +16,7 @@ Install the wheel in a second environment without the checkout on its Python pat
 
 ## Publish to PyPI
 
-The [Package workflow](../.github/workflows/package.yml) builds and checks the wheel and source distribution. To enable publication, connect the PyPI project to the following Trusted Publisher.
+The [Package workflow](../.github/workflows/package.yml) runs the CPU test suite and checks the wheel and source distribution. To enable publication, connect the PyPI project to the following Trusted Publisher.
 
 | Field | Value |
 | --- | --- |
@@ -29,7 +29,7 @@ Run **Package** from `main` with **Publish the checked artifacts to PyPI** selec
 
 ## Distribute the fitted CPU artifact
 
-The Python package includes the reader and server code. Upload `workflow-specialist.zip`, `schemas.json`, `request.json`, and the model card to the Hugging Face model repository. Using its repository ID, verify first use with `WorkflowSpecialist.from_pretrained(...)` and a repeat load from the cache. The standalone `leaf-ant-workflow-service.zip` bundles the same weights with a minimal runtime and can be attached for offline self-hosting. [CPU setup](WORKFLOW_SERVICE.md)
+The Python package includes the reader and server code. Publish `workflow-specialist.zip`, `schemas.json`, and `request.json` at the root of the model repository. Put the standalone CPU ZIP under `deployment/` and the CLI trainer under `training/`. Verify the first download and a repeat load from the cache with `WorkflowSpecialist.from_pretrained("plutosione/leaf-ant")`. [Model repository](https://huggingface.co/plutosione/leaf-ant) · [CPU setup](WORKFLOW_SERVICE.md)
 
 Include `LICENSE` and `NOTICE` with the Apache-2.0 workflow release. The native reader pulls its backbone from the upstream model publisher under that publisher’s terms. [License](../LICENSE) · [Notice](../NOTICE) · [Upstream readers](TYPED_API.md#reader-and-device)
 

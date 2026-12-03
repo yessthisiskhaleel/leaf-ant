@@ -4,25 +4,30 @@ The standalone Leaf Ant workflow service serves registered questions for custome
 
 ## Load weights from Hugging Face
 
-With the Leaf Ant package installed, pass the repository that hosts the qualified `workflow-specialist.zip`. The first call downloads the weights. Later calls use the Hugging Face cache. Leaf Ant checks the archive against the verified release checksum before loading it.
+Use the published Leaf Ant preview and load the qualified checkpoint. The first call downloads and verifies the weights. Later calls use the Hugging Face cache. [Model card](https://huggingface.co/plutosione/leaf-ant)
+
+```sh
+python -m pip install "leafant==0.2.0a1"
+```
 
 ```python
 from leafant import WorkflowSpecialist
 
-reader = WorkflowSpecialist.from_pretrained("owner/workflow-model")
+reader = WorkflowSpecialist.from_pretrained("plutosione/leaf-ant")
 ```
 
 For the HTTP server, install the `serve` extra and set `LEAFANT_API_KEY` before starting it.
 
 ```sh
-leafant-serve --workflow-specialist hf://owner/workflow-model --min-confidence 0.75
+python -m pip install "leafant[serve]==0.2.0a1"
+leafant-serve --workflow-specialist hf://plutosione/leaf-ant --min-confidence 0.75
 ```
 
-`owner/workflow-model` stands for the repository hosting the release. The SDK also accepts `revision` and `local_files_only=True` for an offline load from the existing cache. A Hub-based install uses the Python package runtime. Use the ZIP below for the minimal offline CPU runtime.
+The SDK can pin a `revision` and read cached weights with `local_files_only=True`. Load a custom-trained ZIP with `WorkflowSpecialist.load(path)` or pass the path to `leafant-serve --workflow-specialist`. [Train on your own data](https://huggingface.co/plutosione/leaf-ant/blob/main/training/README.md)
 
 ## Start from the bundle
 
-Extract the separately distributed `leaf-ant-workflow-service.zip`. Its files include `workflow-specialist.zip`, `requirements.txt`, `schemas.json`, and `request.json`. From the extracted directory, use a Python 3.13 environment.
+Extract the standalone CPU bundle and use Python 3.13. It includes the weights, the server, the schemas, a sample request, and pinned NumPy, FastAPI, and Uvicorn dependencies. [Download CPU bundle](https://huggingface.co/plutosione/leaf-ant/resolve/main/deployment/leaf-ant-workflow-service.zip)
 
 ```sh
 python -m pip install -r requirements.txt

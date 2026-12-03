@@ -1,7 +1,7 @@
 [project]
 name = "leafant"
 version = "0.2.0a1"
-description = "Leaf Ant Flash by PlutoAI - lightweight typed decisions with adaptive option-set attention"
+description = "Leaf Ant by PlutoAI - typed decisions for agents and software workflows"
 readme = "docs/PACKAGE.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -10,6 +10,9 @@ dependencies = ["numpy>=1.26", "torch>=2.6", "transformers>=4.57,<5", "huggingfa
 
 [project.urls]
 Publisher = "https://plutosi.one"
+Repository = "https://github.com/yessthisiskhaleel/leaf-ant-flash"
+Model = "https://huggingface.co/plutosione/leaf-ant"
+Demo = "https://huggingface.co/spaces/plutosione/leaf-ant-demo"
 
 [project.scripts]
 leafant = "leafant.cli:main"
