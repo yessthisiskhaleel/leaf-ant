@@ -270,3 +270,7 @@ python -m twine check --strict dist/*
 | Inspect the data behind the charts | [Benchmarks and run fingerprints](docs/BENCHMARKS.md) |
 | Understand how the readers differ | [Architecture](docs/FLASH_ARCHITECTURE.md) · [Reader and model dependencies](docs/TYPED_API.md#reader-and-device) |
 | Test, build, and distribute the package | [Development](docs/DEVELOPMENT.md) · [Releasing](docs/RELEASING.md) |
+
+## License
+
+Leaf Ant’s source code is licensed under Apache 2.0. The fitted CPU workflow release is distributed under Apache 2.0 with its attribution notice. Upstream model weights retain their own terms. [License](LICENSE) · [Notice](NOTICE)

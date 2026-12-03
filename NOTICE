@@ -1,0 +1,7 @@
+Leaf Ant Flash
+Copyright 2026 PlutoAI
+
+The fitted workflow specialist was trained on the Typed Decisions dataset
+published by LocalLLaMA under the Apache License, Version 2.0. The registered
+question schemas and workflow examples are based on that dataset.
+https://huggingface.co/datasets/LocalLLaMA/typed-decisions

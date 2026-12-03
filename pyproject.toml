@@ -3,6 +3,8 @@ name = "leafant"
 version = "0.2.0a1"
 description = "Leaf Ant Flash by PlutoAI - lightweight typed decisions with adaptive option-set attention"
 readme = "docs/PACKAGE.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "torch>=2.6", "transformers>=4.57,<5", "huggingface-hub>=0.34", "safetensors", "sentencepiece"]
 
@@ -21,7 +23,7 @@ serve = ["fastapi>=0.110", "uvicorn>=0.27"]
 evals = ["scikit-learn"]
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

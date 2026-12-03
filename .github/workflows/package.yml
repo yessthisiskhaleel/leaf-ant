@@ -3,9 +3,9 @@ name: Package
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/package.yml', 'MANIFEST.in', 'README.md', 'assets/**', 'docs/**', 'examples/**', 'leafant/**', 'pyproject.toml']
+    paths: ['.github/workflows/package.yml', 'LICENSE', 'NOTICE', 'MANIFEST.in', 'README.md', 'assets/**', 'docs/**', 'examples/**', 'leafant/**', 'pyproject.toml']
   pull_request:
-    paths: ['.github/workflows/package.yml', 'MANIFEST.in', 'README.md', 'assets/**', 'docs/**', 'examples/**', 'leafant/**', 'pyproject.toml']
+    paths: ['.github/workflows/package.yml', 'LICENSE', 'NOTICE', 'MANIFEST.in', 'README.md', 'assets/**', 'docs/**', 'examples/**', 'leafant/**', 'pyproject.toml']
   workflow_dispatch:
     inputs:
       publish:

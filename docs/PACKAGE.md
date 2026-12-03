@@ -19,4 +19,6 @@ The default text reader downloads pinned weights on first use. It selects CUDA w
 
 Install the HTTP extra to run `leafant-serve`. Use the fitted CPU specialist for human-reviewed pilots on the registered workflows.
 
+Leaf Ant source code is licensed under Apache 2.0. The upstream model weights retain their publisher’s terms. [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0)
+
 [Documentation and benchmarks](https://github.com/yessthisiskhaleel/leaf-ant-flash) · [PlutoAI](https://plutosi.one)
