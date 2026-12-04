@@ -14,6 +14,7 @@
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
   <a href="#project-documentation">Docs</a> ·
+  <a href="#architecture">Architecture</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="https://huggingface.co/spaces/plutosione/leaf-ant-demo">Demo</a> ·
   <a href="https://plutosi.one">PlutoAI</a>
@@ -100,7 +101,7 @@ print(answers["urgency"]["score"])
 
 The **CPU workflow service bundle** includes the fitted weights, schemas, dependency pins, and a sample request. Run one registered question per request during a human-reviewed pilot. [Standalone CPU bundle](https://huggingface.co/plutosione/leaf-ant/resolve/main/deployment/leaf-ant-workflow-service.zip) · [CPU service setup](docs/WORKFLOW_SERVICE.md)
 
-Use Python 3.13 in the extracted directory and set `LEAFANT_API_KEY` before starting the server. Once dependencies are installed, the bundle runs offline.
+Use Python 3.13 in the extracted directory and [create a local API key](#create-a-local-api-key) before starting the server. Once dependencies are installed, the bundle runs offline.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -111,19 +112,30 @@ Check `GET /health` for `workflow_specialist_enabled`. Use `request.json` to bui
 
 From the PyPI install, use `leafant-serve --workflow-specialist hf://plutosione/leaf-ant --min-confidence 0.75`. The loader verifies the published checkpoint checksum. The model repository also includes CPU training scripts for fitting the registered workflows with your own labeled data. [Hub loading and offline use](docs/WORKFLOW_SERVICE.md#load-weights-from-hugging-face) · [Training guide](https://huggingface.co/plutosione/leaf-ant/blob/main/training/README.md)
 
+### Create a local API key
+
+For self-hosting, generate your own key and set it as `LEAFANT_API_KEY` before starting the server. The client sends the same value in its `Authorization: Bearer` header. Generate the key once with Python:
+
+```sh
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Paste the generated value in place of `<your-generated-key>` in the server and client examples. Hugging Face credentials are used separately to download private weights. An unset `LEAFANT_API_KEY` leaves the endpoint unauthenticated.
+
 ## Self-host the HTTP server
 
 This example serves the general text reader. The server listens on `127.0.0.1:8000` and is ready when `GET /health` reports `ready: true`. For the published CPU checkpoint, see [Workflow pilot](#self-host-the-workflow-pilot).
 
 ```sh
 python -m pip install "leafant[text,serve]==0.2.0a2"
-export LEAFANT_API_KEY="choose-a-local-key"
+export LEAFANT_API_KEY="<your-generated-key>"
 leafant-serve
 ```
 
 In a second terminal, set the same key and send a decision request.
 
 ```sh
+export LEAFANT_API_KEY="<your-generated-key>"
 curl -sS http://127.0.0.1:8000/v1/systemone \
   -H "Authorization: Bearer $LEAFANT_API_KEY" \
   -H "Content-Type: application/json" \
@@ -137,14 +149,14 @@ Read `answers.release_check.decision` for the suggested action and `answers.rele
 
 ```powershell
 python -m pip install "leafant[text,serve]==0.2.0a2"
-$env:LEAFANT_API_KEY = "choose-a-local-key"
+$env:LEAFANT_API_KEY = "<your-generated-key>"
 leafant-serve
 ```
 
 In a second PowerShell window, set the same key and run the request.
 
 ```powershell
-$env:LEAFANT_API_KEY = "choose-a-local-key"
+$env:LEAFANT_API_KEY = "<your-generated-key>"
 $body = @{
     state = "Unit tests passed. The payment integration check failed."
     questions = @{
@@ -275,9 +287,44 @@ In a separate cache experiment, reusing the unchanged text of a **31,000-token l
 
 </details>
 
-## How the readers work
+## Architecture
 
-The default text reader scores the allowed answer codes for each question and returns their probabilities. The CPU specialist uses fitted models for its four registered schemas. The separate experimental Flash encoder conditions option representations on the state and question, then compares those representations across the option set. [Architecture and reader details](docs/FLASH_ARCHITECTURE.md) · [Upstream text reader and device options](docs/TYPED_API.md#reader-and-device)
+### Released CPU checkpoint
+
+Leaf Ant matches the state and questions to a registered workflow. The checkpoint uses a fitted policy for each workflow, selected on validation data. It scores the requested questions from a shared representation of the state.
+
+```mermaid
+flowchart LR
+    S["Structured state and registered questions"] --> M["Match workflow schema"]
+    M --> W["Text features and ridge model"]
+    M --> T["Structured features and extra trees"]
+    W --> P["Select scores using the fitted workflow policy"]
+    T --> P
+    P --> D["Typed answers and probabilities"]
+    D --> G["Apply confidence floor when configured"]
+    G --> R["Return a decision or send for review"]
+```
+
+The separate general text reader uses a pinned upstream backbone to score the allowed answer codes for questions over text or JSON. [Reader and device options](docs/TYPED_API.md#reader-and-device)
+
+### Experimental Flash encoder
+
+Flash encodes the state, question, and each answer option with a shared multilingual encoder. The mixer uses full attention for questions with up to 256 options and exchanges information through 16 learned summaries for larger sets. [Flash architecture and validation](docs/FLASH_ARCHITECTURE.md)
+
+```mermaid
+flowchart LR
+    S[Text or JSON state] --> E[Shared multilingual encoder]
+    Q[Question instructions] --> E
+    O[Independent option sequences] --> E
+    E --> C[Question-conditioned option-to-state attention]
+    C --> M[Adaptive option-set mixer]
+    M --> D[Choice / Boolean / ordinal probabilities]
+    E --> A[Question-conditioned error head]
+    D --> A
+    D --> G[Calibration and decision gates]
+    A --> G
+    G --> R[Typed answers or declined decisions]
+```
 
 <details>
 <summary>Run the source tests or build a package</summary>

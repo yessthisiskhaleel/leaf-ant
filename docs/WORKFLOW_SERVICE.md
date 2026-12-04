@@ -16,10 +16,11 @@ from leafant import WorkflowSpecialist
 reader = WorkflowSpecialist.from_pretrained("plutosione/leaf-ant")
 ```
 
-For the HTTP server, install the `serve` extra and set `LEAFANT_API_KEY` before starting it.
+For the HTTP server, install the `serve` extra and [create a local API key](../README.md#create-a-local-api-key) before starting it.
 
 ```sh
 python -m pip install "leafant[serve]==0.2.0a2"
+export LEAFANT_API_KEY="<your-generated-key>"
 leafant-serve --workflow-specialist hf://plutosione/leaf-ant --min-confidence 0.75
 ```
 
@@ -33,7 +34,7 @@ Extract the standalone CPU bundle and use Python 3.13. It includes the weights, 
 python -m pip install -r requirements.txt
 ```
 
-Set `LEAFANT_API_KEY` in the server and client environments, then start the service. After installation, the bundled CPU runtime can operate offline.
+Set the same `LEAFANT_API_KEY` in the server and client environments, then start the service. In PowerShell, use `$env:LEAFANT_API_KEY = "<your-generated-key>"`. After installation, the bundled CPU runtime can operate offline.
 
 ```sh
 python -m leafant.serve --workflow-specialist workflow-specialist.zip --min-confidence 0.75 --max-queued 8 --queue-timeout-ms 1000

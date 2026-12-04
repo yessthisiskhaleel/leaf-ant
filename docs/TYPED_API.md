@@ -6,16 +6,17 @@ A request contains a shared `state` and a `questions` object. The caller defines
 
 For the general text reader, install `python -m pip install --pre "leafant[text,serve]"`. For the fitted CPU checkpoint, install `leafant[serve]` and pass `--workflow-specialist` when starting the server. [CPU service guide](WORKFLOW_SERVICE.md)
 
-Set an API key in the server and client environments. In Bash or Zsh, run `export LEAFANT_API_KEY="choose-a-local-key"`. In Windows PowerShell, run the following.
+[Generate a local API key](../README.md#create-a-local-api-key) and set the same value in the server and client environments. In Bash or Zsh, run `export LEAFANT_API_KEY="<your-generated-key>"`. In Windows PowerShell, run the following.
 
 ```powershell
-$env:LEAFANT_API_KEY = "choose-a-local-key"
+$env:LEAFANT_API_KEY = "<your-generated-key>"
 leafant-serve
 ```
 
 In another PowerShell window, set the same key. Use the request below or send the [example request file](../examples/decision.json) from a source checkout.
 
 ```powershell
+$env:LEAFANT_API_KEY = "<your-generated-key>"
 $request = @{
     state = "Unit tests passed. The payment integration check failed."
     questions = @{

@@ -1,7 +1,7 @@
 # Leaf Ant Flash by PlutoAI
 
 Publisher: [plutosi.one](https://plutosi.one).
-Python package: leafant 0.2.0a1. Model identifier: leaf-ant-flash.
+Python package: `leafant[text]`. Model identifier: `leaf-ant-flash`.
 Architecture revision: flash/1. Status: architecture preview requiring cloud
 training and benchmark validation.
 
@@ -66,16 +66,16 @@ accuracy or GPU benchmarks. See flash_mixer_cpu_evidence.json.
 
 | Purpose | Dependencies |
 |---|---|
-| Core library | Python 3.10+, torch 2.6+, numpy 1.26+ |
-| Flash encoder inference | transformers >=4.48,<5; safetensors; sentencepiece |
+| Base library | Python 3.10+, NumPy 1.26+, Hugging Face Hub client |
+| Flash encoder inference (`text` extra) | PyTorch 2.6+, Transformers 4.57 to below 5, safetensors, sentencepiece |
 | HTTP endpoint | fastapi >=0.110; uvicorn >=0.27 |
 | Cloud training | Inference dependencies; datasets >=4,<5; pyyaml; pytest |
 
 From the extracted package directory:
 
 ```bash
-python -m pip install -e ".[hf]"
-python -m pip install -e ".[hf,serve]"
+python -m pip install -e ".[text]"
+python -m pip install -e ".[text,serve]"
 python -m leafant.serve --checkpoint results/cloud-run/checkpoint --device cpu
 ```
 
