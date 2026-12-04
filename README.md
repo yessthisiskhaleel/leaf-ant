@@ -1,8 +1,25 @@
-# Leaf Ant
+<h1 align="center">Leaf Ant</h1>
 
-Leaf Ant is a System 1 decision model for coding agents and software workflows. The open-weight CPU checkpoint handles registered questions for customer support, invoice processing, agent traces, and security alert triage. The SDK also supports a separate general text reader.
+<p align="center">
+  <strong>A System 1 decision model for coding agents and software workflows.</strong><br>
+  Choices, scores, and yes/no decisions with probabilities.
+</p>
 
-[Try the demo](https://huggingface.co/spaces/plutosione/leaf-ant-demo) · [Model card and weights](https://huggingface.co/plutosione/leaf-ant) · [PyPI](https://pypi.org/project/leafant/) · [PlutoAI](https://plutosi.one)
+<p align="center">
+  <a href="https://pypi.org/project/leafant/"><img alt="Leaf Ant on PyPI" src="https://img.shields.io/pypi/v/leafant?include_prereleases&amp;label=PyPI"></a>
+  <a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache%202.0-346b4b"></a>
+  <a href="https://huggingface.co/plutosione/leaf-ant"><img alt="Weights on Hugging Face" src="https://img.shields.io/badge/Hugging%20Face-weights-3d5576"></a>
+</p>
+
+<p align="center">
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#project-documentation">Docs</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
+  <a href="https://huggingface.co/spaces/plutosione/leaf-ant-demo">Demo</a> ·
+  <a href="https://plutosi.one">PlutoAI</a>
+</p>
+
+The 4.76 MB CPU checkpoint handles registered questions for customer support, invoice processing, agent traces, and security alert triage. The SDK also supports a general text reader.
 
 ## Installation
 
@@ -292,6 +309,7 @@ python -m twine check --strict dist/*
 | Inspect the data behind the charts | [Benchmarks and run fingerprints](docs/BENCHMARKS.md) |
 | Understand how the readers differ | [Architecture](docs/FLASH_ARCHITECTURE.md) · [Reader and model dependencies](docs/TYPED_API.md#reader-and-device) |
 | Test, build, and distribute the package | [Development](docs/DEVELOPMENT.md) · [Releasing](docs/RELEASING.md) |
+| Contribute a fix or report a vulnerability | [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) |
 
 ## License
 

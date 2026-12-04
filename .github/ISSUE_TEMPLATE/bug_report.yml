@@ -1,0 +1,27 @@
+name: Bug report
+description: Report unexpected Leaf Ant behavior
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, use the [security policy](https://github.com/yessthisiskhaleel/leaf-ant-flash/blob/main/SECURITY.md).
+        Remove secrets and private data from anything you share here.
+  - type: input
+    id: environment
+    attributes:
+      label: Leaf Ant version and environment
+      description: Include the package version, Python version, operating system, and reader or service mode.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+      description: Explain what happened and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example input or redacted logs
+      description: Include a small example or the relevant part of the error, if available.
